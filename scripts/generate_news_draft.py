@@ -1,0 +1,1006 @@
+"""Automated Healthcare AI (dry-lab) news generator with RSS/Atom pre-check and 4-stage model fallback."""
+
+from __future__ import annotations
+
+import argparse
+import html as html_lib
+import json
+import os
+import random
+import re
+import signal
+import sys
+import time
+import urllib.parse
+import xml.etree.ElementTree as ET
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from typing import Any, Iterator, Literal
+from urllib.parse import urlparse
+
+import requests
+from pydantic import BaseModel, Field, ValidationError, field_validator
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+REPORTED_PATH = ROOT_DIR / "data" / "reported_news.json"
+INDEX_DATA_PATH = ROOT_DIR / "data" / "news_index.json"
+TOPIC_TAGS_PATH = ROOT_DIR / "data" / "topic_tags.json"
+
+DEFAULT_TRIAGE_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_DRAFT_MODEL_CHAIN: tuple[str, ...] = (
+    "gemma-4-31b-it",
+    "gemini-4-hydrogen",
+    "gemini-helium",
+    "gemini-3.8-flash",
+)
+TRIAGE_CHUNK_SIZE = 80
+DRAFT_MEGA_BATCH_SIZE = 35
+MIN_CALL_INTERVAL_SECONDS = 13.0
+RETENTION_DAYS = 14
+MAX_RUN_SECONDS = 780
+
+_LAST_MODEL_CALL_AT: dict[str, float] = {}
+
+ATOM_NS = "{http://www.w3.org/2005/Atom}"
+HTTP_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; SentryRadarBot/1.0; +https://sentryradar.github.io/)",
+    "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+}
+
+AllowedDomain = Literal[
+    "질환예측",
+    "의료영상",
+    "디지털치료제",
+    "임상운영",
+    "신약탐색",
+    "의료규제",
+]
+
+TIER1_OFFICIAL_DOMAINS: tuple[str, ...] = (
+    "fda.gov",
+    "ema.europa.eu",
+    "mfds.go.kr",
+    "who.int",
+    "nih.gov",
+    "deepmind.google",
+    "isomorphiclabs.com",
+    "tempus.com",
+    "recursion.com",
+    "insilico.com",
+    "lunit.io",
+    "vuno.co",
+    "aidoc.com",
+    "viz.ai",
+    "butterflynetwork.com",
+    "abridge.com",
+    "hippocraticai.com",
+    "microsoft.com",
+    "blogs.microsoft.com",
+    "blog.google",
+)
+
+TIER2_WIRE_DOMAINS: tuple[str, ...] = (
+    "reuters.com",
+    "bloomberg.com",
+    "wsj.com",
+    "ft.com",
+    "yna.co.kr",
+    "nhk.or.jp",
+    "nikkei.com",
+)
+
+TIER3_MEDIA_DOMAINS: tuple[str, ...] = (
+    "statnews.com",
+    "fiercehealthcare.com",
+    "fiercebiotech.com",
+    "nature.com",
+    "nejm.org",
+    "thelancet.com",
+    "medcitynews.com",
+    "mobihealthnews.com",
+    "theguardian.com",
+    "techcrunch.com",
+    "theverge.com",
+    "cnbc.com",
+    "arstechnica.com",
+    "wired.com",
+    "technologyreview.com",
+    "lemonde.fr",
+    "36kr.com",
+    "jiqizhixin.com",
+    "qbitai.com",
+    "zdnet.co.kr",
+    "etnews.com",
+    "bbc.com",
+    "bbc.co.uk",
+    "feeds.bbci.co.uk",
+    "cnn.com",
+    "edition.cnn.com",
+    "npr.org",
+    "pbs.org",
+    "news.kbs.co.kr",
+    "kbs.co.kr",
+    "dw.com",
+    "france24.com",
+    "tagesschau.de",
+    "cbc.ca",
+    "abc.net.au",
+    "scmp.com",
+    "news.rthk.hk",
+    "rthk.hk",
+    "caixin.com",
+    "caixinglobal.com",
+    "news.cn",
+    "xinhuanet.com",
+    "cgtn.com",
+)
+
+ALLOWED_SOURCE_DOMAINS: tuple[str, ...] = (
+    TIER1_OFFICIAL_DOMAINS + TIER2_WIRE_DOMAINS + TIER3_MEDIA_DOMAINS
+)
+
+TIER1_OFFICIAL_MARKERS: tuple[str, ...] = (
+    "fda", "ema", "mfds", "식약처", "who", "nih", "deepmind", "isomorphic labs",
+    "tempus", "recursion", "insilico", "lunit", "루닛", "vuno", "뷰노",
+    "aidoc", "viz.ai", "abridge", "hippocratic ai",
+)
+
+TIER2_WIRE_MARKERS: tuple[str, ...] = (
+    "reuters", "bloomberg", "wall street journal", "wsj", "financial times",
+    "연합뉴스", "yonhap", "nhk", "nikkei",
+)
+
+TIER3_MEDIA_MARKERS: tuple[str, ...] = (
+    "stat news", "statnews", "fierce healthcare", "fierce biotech", "nature",
+    "nejm", "lancet", "medcity news", "mobihealthnews",
+    "techcrunch", "the verge", "wired", "mit technology review", "ars technica",
+    "cnbc", "the guardian", "le monde", "36kr", "机器之心", "jiqizhixin",
+    "量子位", "qbitai", "zdnet", "전자신문", "etnews", "bbc", "cnn", "npr",
+    "pbs", "kbs", "dw.com", "deutsche welle", "france 24", "france24",
+    "tagesschau", "cbc", "abc news", "scmp", "south china morning post",
+    "rthk", "caixin", "财新", "xinhua", "新华", "cgtn",
+)
+
+FOREIGN_EDITION_SUBDOMAIN_PREFIXES: tuple[str, ...] = (
+    "cn.", "jp.", "kr.", "zh.", "ar.", "es.", "ru.", "tw.", "hk.", "fr.", "sp.",
+)
+FOREIGN_EDITION_PATH_MARKERS: tuple[str, ...] = (
+    "/zhongwen", "/korean", "/japanese", "/mundo", "/arabic", "/chinese", "/persian", "/hindi", "/russian",
+)
+FOREIGN_TRANSLATED_OUTLET_ALIASES: tuple[str, ...] = (
+    "韓聯社", "韩联社", "路透社", "ロイター", "彭博", "ブルームバーグ", "华尔街日报", "金融时报", "ft中文网", "ftchinese",
+)
+WESTERN_GLOBAL_DOMAINS: tuple[str, ...] = (
+    "reuters.com", "bloomberg.com", "wsj.com", "ft.com", "cnbc.com", "bbc.com", "bbc.co.uk",
+    "cnn.com", "npr.org", "pbs.org", "dw.com", "france24.com", "theguardian.com",
+    "techcrunch.com", "theverge.com", "wired.com",
+)
+
+
+def is_foreign_edition_source(url: str, source_name: str, publisher_url: str = "") -> bool:
+    raw_name = str(source_name or "")
+    lowered_name = raw_name.lower()
+    if any(alias.lower() in lowered_name for alias in FOREIGN_TRANSLATED_OUTLET_ALIASES):
+        return True
+    if "yonhap" in lowered_name:
+        return True
+    for candidate_url in (publisher_url, url):
+        if not candidate_url:
+            continue
+        parsed = urlparse(str(candidate_url))
+        host = parsed.netloc.lower()
+        path = parsed.path.lower()
+        if "ftchinese.com" in host:
+            return True
+        if host.endswith("yna.co.kr") and host not in ("www.yna.co.kr", "yna.co.kr"):
+            return True
+        if any(host == dom or host.endswith(f".{dom}") for dom in WESTERN_GLOBAL_DOMAINS):
+            if any(host.startswith(prefix) for prefix in FOREIGN_EDITION_SUBDOMAIN_PREFIXES):
+                return True
+            if any(marker in path for marker in FOREIGN_EDITION_PATH_MARKERS):
+                return True
+    return False
+
+
+def normalize_publisher_name(source_name: str, source_url: str = "") -> str:
+    cleaned = str(source_name or "").strip()
+    host = urlparse(str(source_url or "")).netloc.lower()
+    lowered = cleaned.lower()
+    if host.endswith("yna.co.kr") or any(k in cleaned for k in ("韓聯社", "韩联社")) or "yonhap" in lowered:
+        return "연합뉴스"
+    if host.endswith("reuters.com") or any(k in cleaned for k in ("路透社", "ロイター", "로이터")):
+        return "Reuters"
+    if host.endswith("bloomberg.com") or any(k in cleaned for k in ("彭博", "ブルームバーグ", "블룸버그")):
+        return "Bloomberg"
+    if host.endswith("ft.com") or any(k in cleaned for k in ("金融时报", "フィナンシャル・タイムズ")):
+        return "Financial Times"
+    if host.endswith("wsj.com") or any(k in cleaned for k in ("华尔街日报", "ウォール・ストリート・ジャーナル")):
+        return "WSJ"
+    if host.endswith("nikkei.com") or any(k in cleaned for k in ("日经", "日本経済新聞")):
+        return "Nikkei"
+    if host.endswith("nhk.or.jp"):
+        return "NHK"
+    if host.endswith("zdnet.co.kr"):
+        return "ZDNet Korea"
+    if host.endswith("etnews.com"):
+        return "전자신문"
+    return cleaned
+
+
+def classify_source_tier(url: str, source_name: str, title: str = "", publisher_url: str = "") -> str | None:
+    if is_foreign_edition_source(url, source_name, publisher_url=publisher_url):
+        return None
+    host = urlparse(url).netloc.lower()
+    if any(host == dom or host.endswith(f".{dom}") for dom in TIER1_OFFICIAL_DOMAINS):
+        return "tier1_official"
+    if any(host == dom or host.endswith(f".{dom}") for dom in TIER2_WIRE_DOMAINS):
+        return "tier2_wire"
+    if any(host == dom or host.endswith(f".{dom}") for dom in TIER3_MEDIA_DOMAINS):
+        return "tier3_media"
+    if host == "news.google.com" or host.endswith(".news.google.com"):
+        if publisher_url:
+            pub_host = urlparse(publisher_url).netloc.lower()
+            if any(pub_host == dom or pub_host.endswith(f".{dom}") for dom in TIER1_OFFICIAL_DOMAINS):
+                return "tier1_official"
+            if any(pub_host == dom or pub_host.endswith(f".{dom}") for dom in TIER2_WIRE_DOMAINS):
+                return "tier2_wire"
+            if any(pub_host == dom or pub_host.endswith(f".{dom}") for dom in TIER3_MEDIA_DOMAINS):
+                return "tier3_media"
+            return None
+        publisher_hint = title.rsplit(" - ", 1)[-1].strip().lower() if " - " in title else ""
+        source_lower = source_name.lower()
+        effective_pub = publisher_hint or ("" if "google news" in source_lower else source_lower)
+        if effective_pub and any(m in effective_pub for m in TIER1_OFFICIAL_MARKERS):
+            return "tier1_official"
+        hint = f"{effective_pub} {title}".lower()
+        if any(m in hint for m in TIER2_WIRE_MARKERS):
+            return "tier2_wire"
+        if any(m in hint for m in TIER3_MEDIA_MARKERS):
+            return "tier3_media"
+        return None
+    return None
+
+
+def enforce_formal_korean_style(text: str) -> str:
+    cleaned = str(text or "").strip()
+    if not cleaned:
+        return cleaned
+
+    def _replace_past_ss(match: re.Match[str]) -> str:
+        syl, punct = match.group(1), match.group(2)
+        code = ord(syl)
+        if 0xAC00 <= code <= 0xD7A3 and (code - 0xAC00) % 28 == 20:
+            return f"{syl}습니다{punct}"
+        return match.group(0)
+
+    cleaned = re.sub(r"([가-힣])다([.?!])", _replace_past_ss, cleaned)
+    replacements: tuple[tuple[str, str], ...] = (
+        (r"([가-힣])하고 있다([.?!])", r"\1하고 있습니다\2"),
+        (r"([가-힣])되고 있다([.?!])", r"\1되고 있습니다\2"),
+        (r"([가-힣])고 있다([.?!])", r"\1고 있습니다\2"),
+        (r"수 있다([.?!])", r"수 있습니다\1"),
+        (r"수 없다([.?!])", r"수 없습니다\1"),
+        (r"([가-힣])된다([.?!])", r"\1됩니다\2"),
+        (r"([가-힣])한다([.?!])", r"\1합니다\2"),
+        (r"([가-힣])인다([.?!])", r"\1입니다\2"),
+        (r"([가-힣])보인다([.?!])", r"\1보입니다\2"),
+        (r"([가-힣])나타난다([.?!])", r"\1나타납니다\2"),
+        (r"([가-힣])커진다([.?!])", r"\1커집니다\2"),
+        (r"([가-힣])높아진다([.?!])", r"\1높아집니다\2"),
+        (r"([가-힣])낮아진다([.?!])", r"\1낮아집니다\2"),
+        (r"([가-힣])있다([.?!])", r"\1있습니다\2"),
+        (r"([가-힣])없다([.?!])", r"\1없습니다\2"),
+        (r"([가-힣])이다([.?!])", r"\1입니다\2"),
+    )
+    for pattern, repl in replacements:
+        cleaned = re.sub(pattern, repl, cleaned)
+    return cleaned
+
+
+HEALTHCARE_AI_KEYWORDS: tuple[str, ...] = (
+    "medical ai", "healthcare ai", "health ai", "clinical ai", "의료 ai", "헬스케어 ai",
+    "디지털치료제", "디지털 치료제", "digital therapeutic", "dtx", "의료영상", "radiology ai",
+    "pathology ai", "디지털 병리", "질환예측", "질환 예측", "disease prediction",
+    "drug discovery", "in silico", "신약탐색", "ai 신약", "인실리코", "alphafold",
+    "isomorphic", "tempus", "recursion", "insilico", "lunit", "루닛", "vuno", "뷰노",
+    "aidoc", "viz.ai", "abridge", "hippocratic ai", "fda", "식약처", "mfds", "510(k)",
+    "emr", "ehr", "clinical documentation", "ambient scribe", "wearable", "ecg", "ppg",
+)
+
+EXCLUDED_DOMAIN_KEYWORDS: tuple[str, ...] = (
+    "휴머노이드", "로보택시", "자율주행", "산업로봇", "humanoid", "robotaxi",
+    "목표주가", "price target", "affair", "scandal", "찌라시", "열애설", "사생활",
+)
+
+BANNED_SLOP_PHRASES: tuple[str, ...] = (
+    "혁명적", "게임 체인저", "충격적", "압도적", "기적", "반드시 주목해야", "세상을 바꿀",
+    "완치 가능하다", "의사를 완전히 대체한다", "획기적 치료법이 완성됐다",
+)
+
+
+def load_topic_tags() -> list[str]:
+    default_tags = [
+        "인허가", "임상결과", "제품출시", "보험수가", "병원도입",
+        "파운데이션", "데이터규제", "투자", "파트너십", "상용화",
+    ]
+    if not TOPIC_TAGS_PATH.exists():
+        return default_tags
+    try:
+        data = json.loads(TOPIC_TAGS_PATH.read_text(encoding="utf-8"))
+        tags = data.get("tags", [])
+        return [str(t).strip() for t in tags if str(t).strip()] or default_tags
+    except (OSError, json.JSONDecodeError):
+        return default_tags
+
+
+def normalize_single_topic(raw_topic: str, known_tags: list[str]) -> str:
+    cleaned = str(raw_topic or "").strip()
+    if "/" in cleaned:
+        cleaned = cleaned.split("/", 1)[0].strip()
+    cleaned = cleaned.replace("·", "")
+    if cleaned in known_tags:
+        return cleaned
+    lowered = cleaned.lower()
+    mapping = (
+        (("인허가", "승인", "fda", "식약처", "ce", "clearance", "approval"), "인허가"),
+        (("임상", "연구", "auroc", "trial", "study", "validation"), "임상결과"),
+        (("수가", "보험", "reimbursement", "medicare", "cms"), "보험수가"),
+        (("병원", "도입", "배포", "hospital", "health system"), "병원도입"),
+        (("파운데이션", "모델", "foundation", "alphafold"), "파운데이션"),
+        (("규제", "개인정보", "hipaa", "데이터", "regulation", "privacy"), "데이터규제"),
+        (("투자", "펀딩", "funding", "investment"), "투자"),
+        (("파트너", "계약", "협력", "partnership"), "파트너십"),
+        (("상용", "commercial", "launch"), "상용화"),
+        (("출시", "공개", "발표", "release"), "제품출시"),
+    )
+    for keywords, target in mapping:
+        if any(k in lowered for k in keywords):
+            return target
+    if cleaned and len(cleaned) <= 20:
+        if cleaned not in known_tags:
+            known_tags.append(cleaned)
+        return cleaned
+    return "제품출시"
+
+
+class HealthcareNewsItem(BaseModel):
+    item_id: str = Field(..., pattern=r"^[A-Z0-9-]{6,64}$")
+    story_key: str = Field(..., pattern=r"^[A-Z0-9-]{4,48}$")
+    domain: AllowedDomain
+    source_type: Literal["공식", "뉴스"] = "공식"
+    topic: str = Field(..., min_length=2, max_length=32)
+    title: str = Field(..., min_length=8, max_length=140)
+    original_title: str = Field(default="", max_length=180)
+    published_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    summary: str = Field(..., min_length=160, max_length=560)
+    takeaway: str = Field(..., min_length=12, max_length=220)
+    source_name: str = Field(..., min_length=2, max_length=60)
+    source_url: str = Field(..., min_length=12, max_length=400)
+    is_material_followup: bool = False
+    followup_type: Literal["인허가", "임상결과", "상용화·수가", "해당 없음"] = "해당 없음"
+    is_healthcare_ai_scope: bool = True
+
+    @field_validator("item_id", mode="before")
+    @classmethod
+    def normalize_item_id(cls, value: Any) -> str:
+        return re.sub(r"[^A-Z0-9-]+", "-", str(value).strip().upper()).strip("-")[:64].strip("-")
+
+    @field_validator("story_key", mode="before")
+    @classmethod
+    def normalize_story_key(cls, value: Any) -> str:
+        return re.sub(r"[^A-Z0-9-]+", "-", str(value).strip().upper()).strip("-")[:48].strip("-")
+
+    @field_validator("source_url")
+    @classmethod
+    def validate_source_url(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned.startswith(("https://", "http://")):
+            raise ValueError("source_url must start with https:// or http://")
+        host = urlparse(cleaned).netloc.lower()
+        if host == "news.google.com" or host.endswith(".news.google.com"):
+            return cleaned
+        if not any(host == dom or host.endswith(f".{dom}") for dom in ALLOWED_SOURCE_DOMAINS):
+            raise ValueError(f"Unsupported Healthcare AI news source domain: {host}")
+        return cleaned
+
+
+class TriageSelectionResponse(BaseModel):
+    selected_indices: list[int] = Field(default_factory=list)
+
+
+class HealthcareNewsBatchResponse(BaseModel):
+    items: list[HealthcareNewsItem] = Field(default_factory=list, max_length=40)
+
+
+class QuotaExhaustedError(RuntimeError):
+    pass
+
+
+def strip_schema_constraints(node: Any) -> Any:
+    if isinstance(node, dict):
+        excluded = {"pattern", "minLength", "maxLength", "minItems", "maxItems"}
+        return {k: strip_schema_constraints(v) for k, v in node.items() if k not in excluded}
+    if isinstance(node, list):
+        return [strip_schema_constraints(item) for item in node]
+    return node
+
+
+def resolve_triage_model() -> str:
+    return os.getenv("GEMINI_TRIAGE_MODEL", DEFAULT_TRIAGE_MODEL).strip() or DEFAULT_TRIAGE_MODEL
+
+
+def resolve_model_chain() -> list[str]:
+    chain_env = os.getenv("GEMINI_MODEL_CHAIN", "").strip()
+    if chain_env:
+        models = [m.strip() for m in chain_env.split(",") if m.strip()]
+        if models:
+            return models
+    single_env = os.getenv("GEMINI_MODEL", "").strip()
+    return [single_env] if single_env else list(DEFAULT_DRAFT_MODEL_CHAIN)
+
+
+def parse_rss_pubdate(raw_date: str | None) -> datetime | None:
+    if not raw_date:
+        return None
+    cleaned = raw_date.strip()
+    try:
+        dt = parsedate_to_datetime(cleaned)
+        return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        pass
+    try:
+        dt = datetime.fromisoformat(cleaned.replace("Z", "+00:00"))
+        return dt.astimezone(timezone.utc) if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def is_candidate_text(text: str) -> bool:
+    lowered = text.lower()
+    if any(banned in lowered for banned in EXCLUDED_DOMAIN_KEYWORDS):
+        return False
+    return any(keyword in lowered for keyword in HEALTHCARE_AI_KEYWORDS)
+
+
+def _extract_feed_entries(root: ET.Element) -> list[tuple[str, str, str | None, str, str, str]]:
+    records: list[tuple[str, str, str | None, str, str, str]] = []
+    rss_items = root.findall(".//item")
+    if rss_items:
+        for item_el in rss_items[:60]:
+            title_el = item_el.find("title")
+            link_el = item_el.find("link")
+            pub_el = item_el.find("pubDate")
+            desc_el = item_el.find("description")
+            src_el = item_el.find("source")
+            records.append((
+                title_el.text.strip() if title_el is not None and title_el.text else "",
+                link_el.text.strip() if link_el is not None and link_el.text else "",
+                pub_el.text if pub_el is not None else None,
+                desc_el.text.strip() if desc_el is not None and desc_el.text else "",
+                src_el.text.strip() if src_el is not None and src_el.text else "",
+                (src_el.get("url") or "").strip() if src_el is not None else "",
+            ))
+        return records
+    for entry_el in root.findall(f".//{ATOM_NS}entry")[:60]:
+        title_el = entry_el.find(f"{ATOM_NS}title")
+        pub_el = entry_el.find(f"{ATOM_NS}published")
+        if pub_el is None:
+            pub_el = entry_el.find(f"{ATOM_NS}updated")
+        summary_el = entry_el.find(f"{ATOM_NS}summary")
+        if summary_el is None:
+            summary_el = entry_el.find(f"{ATOM_NS}content")
+        link = ""
+        for link_el in entry_el.findall(f"{ATOM_NS}link"):
+            rel = (link_el.get("rel") or "alternate").lower()
+            href = (link_el.get("href") or "").strip()
+            if href and rel == "alternate":
+                link = href
+                break
+            if href and not link:
+                link = href
+        records.append((
+            title_el.text.strip() if title_el is not None and title_el.text else "",
+            link,
+            pub_el.text if pub_el is not None else None,
+            summary_el.text.strip() if summary_el is not None and summary_el.text else "",
+            "",
+            "",
+        ))
+    return records
+
+
+def _gn_url(query: str, loc: str = "hl=en-US&gl=US&ceid=US:en") -> str:
+    return f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&{loc}"
+
+
+def collect_candidates(
+    lookback_days: int,
+    reported_map: dict[str, Any],
+    seen_urls: dict[str, Any],
+) -> list[dict[str, str]]:
+    gn_days = max(lookback_days, 3)
+    gn_wide = max(lookback_days, 7)
+    tier_sites = (
+        "(site:reuters.com OR site:bloomberg.com OR site:wsj.com OR site:ft.com "
+        "OR site:statnews.com OR site:fiercehealthcare.com OR site:fiercebiotech.com "
+        "OR site:nature.com OR site:medcitynews.com OR site:mobihealthnews.com "
+        "OR site:cnbc.com OR site:techcrunch.com)"
+    )
+    feeds = [
+        ("Google News Medical Imaging/Prediction", _gn_url(f"(\"medical AI\" OR \"healthcare AI\" OR \"radiology AI\" OR \"pathology AI\" OR \"disease prediction\" OR Aidoc OR \"Viz.ai\" OR Lunit) {tier_sites} when:{gn_days}d")),
+        ("Google News DTx/Clinical Ops", _gn_url(f"(\"digital therapeutic\" OR \"ambient scribe\" OR \"clinical AI\" OR \"EMR AI\" OR Abridge OR \"Hippocratic AI\" OR \"clinical trial AI\") {tier_sites} when:{gn_wide}d")),
+        ("Google News AI Drug Discovery", _gn_url(f"(\"AI drug discovery\" OR \"in silico\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR Tempus) {tier_sites} when:{gn_wide}d")),
+        ("Google News FDA/Regulation", _gn_url(f"(FDA OR EMA) (\"AI\" OR \"algorithm\" OR \"medical device\" OR \"510(k)\") {tier_sites} when:{gn_wide}d")),
+        ("Google News KR Healthcare AI", _gn_url(f"(의료 AI OR 헬스케어 AI OR 디지털치료제 OR 루닛 OR 뷰노 OR 식약처 AI OR 신약 AI) (site:www.yna.co.kr OR site:zdnet.co.kr OR site:etnews.com) when:{gn_days}d", "hl=ko&gl=KR&ceid=KR:ko")),
+        ("BBC Health", "https://feeds.bbci.co.uk/news/health/rss.xml"),
+        ("CNBC Health", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000108"),
+    ]
+    reported_source_urls = {
+        str(entry.get("source_url", "")).strip()
+        for entry in reported_map.values()
+        if isinstance(entry, dict)
+    }
+    cutoff_dt = datetime.now(timezone.utc) - timedelta(days=lookback_days)
+    candidates: list[dict[str, str]] = []
+    batch_urls: set[str] = set()
+
+    for source_label, feed_url in feeds:
+        added = 0
+        try:
+            if "news.google.com" in feed_url:
+                time.sleep(0.8)
+            resp = requests.get(feed_url, headers=HTTP_HEADERS, timeout=10)
+            if not resp.ok:
+                print(f"[Feed] {source_label}: HTTP {resp.status_code}", flush=True)
+                continue
+            root = ET.fromstring(resp.text)
+            for title, link, raw_date, desc, src_pub, src_url in _extract_feed_entries(root):
+                if not title or not link or link in batch_urls or link in reported_source_urls or link in seen_urls:
+                    continue
+                pub_dt = parse_rss_pubdate(raw_date)
+                if pub_dt is not None and pub_dt < cutoff_dt:
+                    continue
+                clean_desc = re.sub(r"<[^>]+>", " ", desc)[:320].strip()
+                if not is_candidate_text(f"{title} {clean_desc}"):
+                    continue
+                raw_source = src_pub if src_pub else source_label
+                source_tier = classify_source_tier(link, raw_source, title, publisher_url=src_url)
+                if source_tier is None:
+                    continue
+                batch_urls.add(link)
+                candidates.append({
+                    "source_name": normalize_publisher_name(raw_source, src_url if src_url else link),
+                    "source_tier": source_tier,
+                    "title": title,
+                    "url": link,
+                    "published_date": pub_dt.strftime("%Y-%m-%d") if pub_dt is not None else datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                    "snippet": clean_desc,
+                })
+                added += 1
+            print(f"[Feed] {source_label}: {added} unseen candidate(s)", flush=True)
+        except (requests.RequestException, ET.ParseError) as exc:
+            print(f"[Feed] {source_label}: skipped ({exc})", flush=True)
+
+    candidates.sort(key=lambda item: item.get("published_date", ""), reverse=True)
+    print(f"[Candidates] total={len(candidates)}", flush=True)
+    return candidates
+
+
+def build_triage_prompt(active_story_keys: list[str], candidates: list[dict[str, str]]) -> str:
+    compact_candidates = [
+        {
+            "idx": idx,
+            "date": item.get("published_date", ""),
+            "source": item.get("source_name", ""),
+            "source_tier": item.get("source_tier", "tier3_media"),
+            "title": item.get("title", ""),
+            "snippet": str(item.get("snippet", ""))[:200],
+        }
+        for idx, item in enumerate(candidates)
+    ]
+    return (
+        '아래 RSS/Atom 신규 후보 목록에서 드라이랩 기반 헬스케어 AI 카드 브리핑으로 작성할 가치가 있는 후보의 idx만 선별하여 '
+        '{"selected_indices": [...]} 형식으로 반환하십시오.\n\n'
+        "[1. 포함 기준 (Include)]\n"
+        "- 대상 도메인 (6개): 질환예측, 의료영상, 디지털치료제, 임상운영, 신약탐색, 의료규제\n"
+        "- 주제: AI 기반 질환 조기 예측·위험도 분류·생체신호(ECG·PPG·웨어러블) 분석, "
+        "AI 의료영상 판독·디지털 병리(CT·MRI·X-ray·내시경), 디지털 치료제(DTx)·모바일 처방형 소프트웨어, "
+        "병원 EMR·임상 문서 자동화·임상시험 환자 매칭 등 임상운영 AI, 인실리코(In-silico) 분자 설계·타깃 발굴 등 드라이랩 기반 AI 신약탐색, "
+        "FDA·식약처(MFDS)·CE·EMA의 AI 의료기기 인허가·보험수가·의료 데이터 규제\n"
+        "- 단독 공식 발표나 단일 매체 기사라도 위 기준에 부합하는 실질적 뉴스라면 반드시 선택하십시오. 화제성(중복 보도 수)은 선택 기준이 아닙니다.\n\n"
+        "[2. 제외 기준 (Exclude)]\n"
+        "- AI·알고리즘·소프트웨어와 무관한 순수 웨트랩(wet-lab) 기초 생물학·세포실험·전통 제약사 신약 영업·일반 병원 홍보 기사\n"
+        "- 순수 범용 LLM·챗봇·코딩 도구 기사 (프론티어 AI 섹터 관할)\n"
+        "- 반도체 칩·파운드리·장비 기사 (반도체 섹터 관할)\n"
+        "- 휴머노이드·자율주행·산업로보틱스·드론 기사 (피지컬 AI 섹터 관할)\n"
+        "- 단순 주가 등락 중계, 증권사 목표주가 리포트, 의학적 근거가 없는 건강 팁·미확인 루머·의견 칼럼\n"
+        "- 아래 [최근 14일 기보도 스토리 키]의 단순 재보도 (단, '인허가', '임상결과', '상용화·수가'에 해당하는 실질적 후속 사실이 추가된 경우는 포함)\n\n"
+        "[3. 동일 사건 중복 제거 및 출처 신뢰도 우선순위]\n"
+        "- 여러 후보가 동일한 사건·발표를 다루는 경우, 반드시 가장 권위 있는 출처 딱 1건만 선택하십시오.\n"
+        "- 출처 신뢰도 우선순위: tier1_official(FDA·EMA·식약처·WHO·NIH·헬스케어 AI 기업 공식 뉴스룸) > tier2_wire(Reuters·Bloomberg·WSJ·FT·연합뉴스·NHK·Nikkei 등 1차 통신사/경제지) > tier3_media(STAT News·Fierce Healthcare·Nature·NEJM·BBC·CNN·CNBC·전자신문·ZDNet·TechCrunch 등 공영방송·바이오/의료/IT 전문지)\n"
+        "- tier3_media 미만의 출처(비공식 블로그·커뮤니티·미검증 매체 등)는 반드시 제외하십시오.\n"
+        "- 같은 등급 내에서는 공식 발표 수치·임상/인허가 사실이 가장 구체적인 1건을 선택하십시오.\n\n"
+        "[4. 출력 규칙]\n"
+        '- 기준에 맞는 신규 뉴스가 없으면 {"selected_indices": []}를 반환하십시오.\n'
+        "- 입력 목록에 존재하는 idx 정수만 중복 없이 오름차순으로 반환하십시오.\n\n"
+        f"[최근 14일 기보도 스토리 키]\n{json.dumps(active_story_keys, ensure_ascii=False)}\n\n"
+        f"[신규 후보 목록]\n{json.dumps(compact_candidates, ensure_ascii=False, indent=2)}\n"
+    )
+
+
+def enrich_selected_candidates_with_body(candidates: list[dict[str, str]], max_chars: int = 2500) -> list[dict[str, str]]:
+    enriched_list: list[dict[str, str]] = []
+    browser_headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}
+    for cand in candidates:
+        enriched = dict(cand)
+        url = str(cand.get("url", "")).strip()
+        host = urlparse(url).netloc.lower()
+        if not url or host == "news.google.com" or host.endswith(".news.google.com"):
+            enriched_list.append(enriched)
+            continue
+        try:
+            resp = requests.get(url, headers=browser_headers, timeout=6)
+            if not resp.ok or "text/html" not in resp.headers.get("Content-Type", "").lower():
+                enriched_list.append(enriched)
+                continue
+            m = re.search(r"(?is)<article\b.*?</article>", resp.text)
+            raw_html = m.group(0) if m else resp.text
+            cleaned = re.sub(r"(?is)<(script|style|noscript|header|footer|nav|aside|svg)\b.*?</\1>", " ", raw_html)
+            text = re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", cleaned))).strip()
+            if len(text) >= 300 and len(text) > len(str(cand.get("snippet", ""))):
+                enriched["snippet"] = text[:max_chars]
+        except requests.RequestException:
+            pass
+        enriched_list.append(enriched)
+    return enriched_list
+
+
+def build_prompt(lookback_days: int, active_story_keys: list[str], candidates: list[dict[str, str]]) -> str:
+    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    cutoff_date = (datetime.now(timezone.utc) - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+    active_keys_text = ", ".join(active_story_keys) if active_story_keys else "없음"
+    return (
+        f"오늘 날짜(UTC): {today_utc}. 탐색 대상 기간: {cutoff_date} ~ {today_utc}.\n\n"
+        "포함 범위 (오직 아래 드라이랩 기반 헬스케어 AI 도메인 6개에 해당하는 뉴스만 수집):\n"
+        "- domain 필드 허용값 (6개 중 정확히 1개 선택): 질환예측, 의료영상, 디지털치료제, 임상운영, 신약탐색, 의료규제\n"
+        "- 대상 주제: AI 질환 조기 예측·생체신호 분석, AI 의료영상·디지털 병리 판독, 디지털 치료제(DTx), 병원 EMR·임상시험 운영 AI, 인실리코(In-silico) 드라이랩 AI 신약탐색, FDA·식약처·EMA·CE AI 의료기기 인허가·보험수가·의료 데이터 규제\n\n"
+        "엄격한 제외 범위 (하나라도 해당하면 절대 포함하지 말 것):\n"
+        "- AI와 무관한 순수 웨트랩(wet-lab) 기초 실험·전통 제약 영업·일반 병원 홍보 기사\n"
+        "- 범용 LLM·챗봇·개발도구 기사 (프론티어 AI 섹터 관할)\n"
+        "- 반도체 칩·파운드리·메모리·장비 기사 (반도체 섹터 관할)\n"
+        "- 휴머노이드·자율주행·산업로보틱스·드론 기사 (피지컬 AI 섹터 관할)\n"
+        "- 단순 주가 등락 중계, 미확인 루머, 의학적 근거 없는 건강 상식 칼럼\n\n"
+        "문체·어조 강제 통일 규칙 (어느 모델로 실행되든 반드시 준수):\n"
+        "- summary와 takeaway의 모든 문장은 예외 없이 정중한 격식체('~습니다.', '~입니다.')로만 종결하십시오.\n"
+        "- 평서체('~다.', '~했다.', '~된다.', '~있다.'), 개조식('~함', '~임'), 해요체('~요.'), 감정적 과장 수식어는 절대 사용하지 마십시오.\n"
+        "- 단정적·과장된 평가 금지: 전임상·초기 임상·후향적 연구 결과에 대해 '완치 가능하다', '의사를 완전히 대체한다', '획기적 치료법이 완성됐다' 같은 단정 표현을 쓰지 마십시오. '후향적 연구에서 ~로 보고되었습니다', 'FDA 510(k) 승인을 받았습니다', '대규모 전향적 임상 검증이 남아 있습니다'처럼 근거 수준과 인허가 단계를 객관적으로 서술하십시오.\n"
+        "- 사실·수치·임상 지표·규제·의료 현장 도입 영향 중심의 건조하고 객관적인 리서치 에디터 어조를 일관되게 유지하십시오.\n\n"
+        "출처 및 카드 압축 작성 원칙 (Google Search 그라운딩 미사용):\n"
+        "1. 아래 1차 선별을 통과한 후보 목록의 URL과 사실만 바탕으로 작성하고, 후보에 없는 수치나 URL을 지어내지 마십시오.\n"
+        "2. 공신력 검증, source_type 및 원문 제목 병기: tier1_official(규제 기관·공식 뉴스룸)은 source_type='공식', tier2_wire/tier3_media(신뢰 통신사·국영/공영 방송·의료/바이오 전문 매체)는 source_type='뉴스'로 표기하십시오. tier3_media 미만 출처는 절대 포함하지 마십시오. 특히 tier2_wire 및 tier3_media의 외국어 기사는 반드시 original_title에 원문 제목을 그대로 병기하십시오(한국어 원문 기사 또는 공식 발표는 original_title=\"\").\n"
+        "3. 태그 규칙: topic에는 '/'나 중간점 없이 반드시 단일 태그('인허가', '임상결과', '제품출시', '보험수가', '병원도입', '파운데이션', '데이터규제', '투자', '파트너십', '상용화' 중 1개)만 작성하십시오.\n"
+        "4. 요약 길이(최소 3줄~최대 5줄) 및 핵심 키워드 보존: summary는 PC 기준 최소 3줄~최대 5줄(180~520자, 최소 3문장, 모든 문장 '~습니다/~입니다' 체)로 작성하십시오. 기사에 등장하는 핵심 고유명사(기업·기관명·제품명·대상 질환명·인허가 유형·학술지명)와 핵심 수치(임상 규모·민감도/특이도·AUROC·투자액·승인 일정)를 절대 빠뜨리지 말고 구체적으로 반영하십시오. takeaway에는 과장 없이 1줄 임상·산업 시사점('~습니다/~입니다' 체)을 작성하십시오.\n"
+        f"5. 최근 14일 내 이미 다룬 story_key 목록: [{active_keys_text}]. 단순 재보도는 제외하고, 인허가, 임상결과, 상용화·수가 등 실질적 신규 사실이 있을 때만 is_material_followup=true, followup_type=('인허가'|'임상결과'|'상용화·수가')로 작성하십시오.\n"
+        "6. 기준에 부합하는 신규 소식이 없으면 items를 빈 배열 []로 반환하십시오.\n\n"
+        f"1차 선별 통과 후보 목록:\n{json.dumps(candidates, ensure_ascii=False, indent=2)}\n"
+    )
+
+
+def extract_json_text(interaction: Any) -> str:
+    direct = getattr(interaction, "output_text", None)
+    if isinstance(direct, str) and direct.strip():
+        raw = direct.strip()
+    else:
+        chunks = [getattr(o, "text", "").strip() for o in getattr(interaction, "outputs", []) or [] if isinstance(getattr(o, "text", None), str) and getattr(o, "text", "").strip()]
+        raw = "\n".join(chunks).strip()
+    if raw.startswith("```"):
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.DOTALL).strip()
+    return raw
+
+
+def is_retryable_api_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(m in msg for m in ("429", "503", "resource_exhausted", "rate limit", "quota", "service_unavailable", "high demand", "unavailable", "overloaded", "timeout", "timed out"))
+
+
+def is_rate_limit_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(m in msg for m in ("429", "resource_exhausted", "rate limit", "quota"))
+
+
+def is_daily_quota_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(m in msg for m in ("perday", "per day", "per_day", "requestsperday", "daily", "rpd"))
+
+
+def is_model_unavailable_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(m in msg for m in ("404", "not found", "not_found", "unsupported model", "invalid model", "does not exist", "is not supported"))
+
+
+@contextmanager
+def _wall_clock_timeout(seconds: int) -> Iterator[None]:
+    if not hasattr(signal, "SIGALRM"):
+        yield
+        return
+
+    def _raise(_s: int, _f: Any) -> None:
+        raise TimeoutError(f"Gemini call exceeded {seconds}s wall-clock timeout")
+
+    prev = signal.signal(signal.SIGALRM, _raise)
+    signal.alarm(seconds)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, prev)
+
+
+def _create_genai_client(api_key: str) -> Any:
+    from google import genai
+    try:
+        return genai.Client(api_key=api_key, http_options={"retry_options": {"attempts": 1}})
+    except Exception:
+        return genai.Client(api_key=api_key)
+
+
+def _pace_model_call(model_name: str, min_interval: float = MIN_CALL_INTERVAL_SECONDS) -> None:
+    last_ts = _LAST_MODEL_CALL_AT.get(model_name)
+    if last_ts is not None:
+        elapsed = time.monotonic() - last_ts
+        if elapsed < min_interval:
+            time.sleep(min_interval - elapsed)
+    _LAST_MODEL_CALL_AT[model_name] = time.monotonic()
+
+
+def call_gemini_with_retry_and_fallback(
+    client: Any,
+    system_instruction: str,
+    prompt: str,
+    schema: dict[str, Any],
+    models: list[str] | None = None,
+    max_output_tokens: int = 8192,
+) -> tuple[str, str]:
+    model_chain = models if models is not None else resolve_model_chain()
+    http_timeout = float(os.getenv("GEMINI_HTTP_TIMEOUT", "45") or "45")
+    wall_timeout = int(os.getenv("GEMINI_WALL_TIMEOUT", "75") or "75")
+    last_error: Exception | None = None
+    saw_quota_error = False
+    for model_name in model_chain:
+        rpm_retried = False
+        for attempt in range(1, 4):
+            _pace_model_call(model_name)
+            print(f"[Gemini] Requesting {model_name} (attempt {attempt}/3)...", flush=True)
+            try:
+                with _wall_clock_timeout(wall_timeout):
+                    gen_config: dict[str, Any] = {"max_output_tokens": max_output_tokens}
+                    if not model_name.startswith("gemma"):
+                        gen_config["thinking_level"] = "low"
+                    interaction = client.interactions.create(
+                        model=model_name,
+                        system_instruction=system_instruction,
+                        input=prompt,
+                        generation_config=gen_config,
+                        response_format={"type": "text", "mime_type": "application/json", "schema": schema},
+                        store=False,
+                        timeout=http_timeout,
+                    )
+                return extract_json_text(interaction), model_name
+            except Exception as exc:
+                last_error = exc
+                err_snippet = str(exc).replace("\n", " ")[:200]
+                if is_model_unavailable_error(exc):
+                    print(f"[Fallback] {model_name} unavailable ({err_snippet})", flush=True)
+                    break
+                if is_rate_limit_error(exc):
+                    saw_quota_error = True
+                    if is_daily_quota_error(exc):
+                        break
+                    if not rpm_retried and attempt < 3:
+                        rpm_retried = True
+                        time.sleep(18.0 + random.uniform(0.0, 2.0))
+                        continue
+                    break
+                if is_retryable_api_error(exc) and attempt < 3:
+                    time.sleep(10.0 * attempt + random.uniform(0.0, 2.0))
+                    continue
+                if is_retryable_api_error(exc):
+                    break
+                raise
+    if saw_quota_error:
+        raise QuotaExhaustedError(f"All models exhausted quota: {last_error}")
+    if last_error is not None:
+        raise last_error
+    return "", ""
+
+
+def parse_iso_date(date_text: str) -> datetime | None:
+    if not date_text:
+        return None
+    try:
+        cleaned = date_text.strip()
+        if len(cleaned) == 10:
+            return datetime.strptime(cleaned, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        dt = datetime.fromisoformat(cleaned.replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def prune_expired_reports(reported_map: dict[str, Any], now_utc: datetime, ttl_days: int = RETENTION_DAYS) -> dict[str, Any]:
+    cutoff = now_utc - timedelta(days=ttl_days)
+    kept: dict[str, Any] = {}
+    for key, entry in reported_map.items():
+        dt = parse_iso_date(str(entry.get("recorded_at") or entry.get("published_date") or "")) if isinstance(entry, dict) else parse_iso_date(str(entry))
+        if dt is None or dt >= cutoff:
+            kept[key] = entry
+    return kept
+
+
+def verify_live_source_url(url: str) -> bool:
+    try:
+        resp = requests.get(url, headers=HTTP_HEADERS, timeout=6, allow_redirects=True, stream=True)
+        if resp.status_code in (404, 410):
+            return False
+        final_path = urlparse(resp.url).path.rstrip("/").lower()
+        return final_path not in ("", "/changelog", "/news", "/blog", "/articles", "/press")
+    except requests.RequestException:
+        return True
+
+
+def is_clean_item(item: HealthcareNewsItem) -> bool:
+    if not item.is_healthcare_ai_scope:
+        return False
+    combined = " ".join([item.title, item.topic, item.summary, item.takeaway])
+    lowered = combined.lower()
+    if any(b in lowered for b in EXCLUDED_DOMAIN_KEYWORDS):
+        return False
+    if any(s in combined for s in BANNED_SLOP_PHRASES):
+        return False
+    return verify_live_source_url(item.source_url)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate SentryRadar Healthcare AI news.")
+    parser.add_argument("--lookback-days", type=int, default=2)
+    args = parser.parse_args(argv)
+
+    now_utc = datetime.now(timezone.utc)
+    now_iso = now_utc.isoformat()
+    reported_payload = json.loads(REPORTED_PATH.read_text(encoding="utf-8")) if REPORTED_PATH.exists() else {"reported": {}, "seen_urls": {}}
+    reported_map = prune_expired_reports(reported_payload.get("reported", {}), now_utc)
+    seen_urls = prune_expired_reports(reported_payload.get("seen_urls", {}), now_utc)
+    pruned_changed = (len(reported_map) != len(reported_payload.get("reported", {}))) or (len(seen_urls) != len(reported_payload.get("seen_urls", {})))
+    reported_payload["reported"] = reported_map
+    reported_payload["seen_urls"] = seen_urls
+    active_story_keys = sorted({str(e.get("story_key", "")) for e in reported_map.values() if isinstance(e, dict) and e.get("story_key")})
+
+    rss_candidates = collect_candidates(args.lookback_days, reported_map, seen_urls)
+    if not rss_candidates:
+        print("No new Healthcare AI candidates detected; skipping Gemini call.", flush=True)
+        return 0
+
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
+    client = _create_genai_client(api_key)
+
+    triage_model = resolve_triage_model()
+    triage_schema = strip_schema_constraints(TriageSelectionResponse.model_json_schema())
+    triage_schema["additionalProperties"] = False
+    selected: list[dict[str, str]] = []
+    triaged_ok: list[dict[str, str]] = []
+    quota_exhausted = False
+    total_chunks = (len(rss_candidates) + TRIAGE_CHUNK_SIZE - 1) // TRIAGE_CHUNK_SIZE
+    for i in range(total_chunks):
+        chunk = rss_candidates[i * TRIAGE_CHUNK_SIZE : (i + 1) * TRIAGE_CHUNK_SIZE]
+        try:
+            raw_json, _ = call_gemini_with_retry_and_fallback(
+                client,
+                "당신은 드라이랩 기반 헬스케어 AI 뉴스의 1차 선별만 수행하는 엄격한 분류기입니다. idx 정수 목록만 JSON으로 반환하십시오.",
+                build_triage_prompt(active_story_keys, chunk),
+                triage_schema,
+                models=[triage_model],
+                max_output_tokens=1024,
+            )
+            triaged_ok.extend(chunk)
+            parsed = TriageSelectionResponse.model_validate_json(raw_json) if raw_json else TriageSelectionResponse()
+            for idx in sorted(set(parsed.selected_indices)):
+                if 0 <= idx < len(chunk):
+                    selected.append(chunk[idx])
+        except QuotaExhaustedError:
+            quota_exhausted = True
+            break
+        except Exception as exc:
+            if not is_retryable_api_error(exc):
+                raise
+
+    candidates: list[HealthcareNewsItem] = []
+    draft_model = "none"
+    if selected:
+        enriched = enrich_selected_candidates_with_body(selected)
+        schema = strip_schema_constraints(HealthcareNewsBatchResponse.model_json_schema())
+        for i in range((len(enriched) + DRAFT_MEGA_BATCH_SIZE - 1) // DRAFT_MEGA_BATCH_SIZE):
+            chunk = enriched[i * DRAFT_MEGA_BATCH_SIZE : (i + 1) * DRAFT_MEGA_BATCH_SIZE]
+            try:
+                raw_json, draft_model = call_gemini_with_retry_and_fallback(
+                    client,
+                    "당신은 드라이랩 기반 헬스케어 AI 소식만 엄선해 카드 한 장으로 압축하는 중립적 리서치 에디터입니다. 모든 문장은 '~습니다.', '~입니다.' 격식체로 작성하십시오.",
+                    build_prompt(args.lookback_days, active_story_keys, chunk),
+                    schema,
+                    max_output_tokens=8192,
+                )
+                payload = json.loads(raw_json) if raw_json else {}
+                for raw_item in payload.get("items", []) if isinstance(payload, dict) else []:
+                    try:
+                        candidates.append(HealthcareNewsItem.model_validate(raw_item))
+                    except ValidationError as exc:
+                        print(f"[SKIP invalid schema] {exc}", flush=True)
+            except QuotaExhaustedError:
+                quota_exhausted = True
+                break
+
+    index_payload = json.loads(INDEX_DATA_PATH.read_text(encoding="utf-8")) if INDEX_DATA_PATH.exists() else {"items": []}
+    index_items: list[dict[str, Any]] = index_payload.setdefault("items", [])
+    existing_ids = {str(e.get("id", "")) for e in index_items}
+    existing_urls = {str(e.get("source_url", "")) for e in index_items}
+    known_tags = load_topic_tags()
+    tags_before = list(known_tags)
+    created = 0
+
+    for item in candidates:
+        item.summary = enforce_formal_korean_style(item.summary)
+        item.takeaway = enforce_formal_korean_style(item.takeaway)
+        if item.item_id in reported_map or item.item_id in existing_ids or item.source_url in existing_urls:
+            continue
+        if not is_clean_item(item):
+            continue
+        is_followup = False
+        if item.story_key in active_story_keys:
+            if not item.is_material_followup or item.followup_type not in ("인허가", "임상결과", "상용화·수가"):
+                continue
+            is_followup = True
+        display_title = f"[후속] {item.title}" if (is_followup and not item.title.startswith("[후속]")) else item.title
+        clean_topic = normalize_single_topic(item.topic, known_tags)
+        reported_map[item.item_id] = {
+            "story_key": item.story_key, "domain": item.domain, "title": display_title,
+            "published_date": item.published_date, "source_url": item.source_url, "recorded_at": now_iso,
+        }
+        active_story_keys.append(item.story_key)
+        index_items.insert(0, {
+            "id": item.item_id, "title": display_title, "original_title": item.original_title,
+            "date": item.published_date, "domain": item.domain, "source_type": item.source_type,
+            "topic": clean_topic, "summary": item.summary, "takeaway": item.takeaway,
+            "source_name": normalize_publisher_name(item.source_name, item.source_url),
+            "source_url": item.source_url, "is_followup": is_followup,
+        })
+        existing_ids.add(item.item_id)
+        existing_urls.add(item.source_url)
+        seen_urls[item.source_url] = now_iso
+        created += 1
+        print(f"[CREATED] {item.item_id} ({item.domain})", flush=True)
+
+    seen_added = 0
+    if not quota_exhausted and triaged_ok:
+        for cand in triaged_ok:
+            u = str(cand.get("url", "")).strip()
+            if u and u not in seen_urls:
+                seen_urls[u] = now_iso
+                seen_added += 1
+
+    if known_tags != tags_before:
+        TOPIC_TAGS_PATH.write_text(json.dumps({"tags": known_tags}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if created > 0:
+        REPORTED_PATH.write_text(json.dumps(reported_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        INDEX_DATA_PATH.write_text(json.dumps(index_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    elif seen_added > 0 or pruned_changed:
+        REPORTED_PATH.write_text(json.dumps(reported_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    print(f"[Summary] triage={triage_model} draft={draft_model} triaged={len(triaged_ok)} selected={len(selected)} created={created} seen_added={seen_added}", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

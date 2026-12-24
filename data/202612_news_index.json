@@ -29,6 +29,36 @@
       "source_name": "전자신문",
       "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE8yVmRzSVl6ZkU2ejFhUXhENTRhUGFBSHBLa0w3WW9fZHdYWXRzR1A4WFA3bnpvWDE5TGlUM3JxN2tjeEhQajdFXzFqZ3FUdw?oc=5",
       "is_followup": false
+    },
+    {
+      "id": "2026-12-21-KT-YONSEI-MEDICAL-AI-PLATFORM",
+      "title": "KT·연세의료원, 개방형 의료 AI 플랫폼 구축 착수",
+      "original_title": "",
+      "date": "2026-12-21",
+      "domain": "임상운영",
+      "region": "국내",
+      "source_type": "뉴스",
+      "topic": "파트너십",
+      "summary": "KT와 연세의료원이 개방형 의료 AI 플랫폼 구축에 착수했습니다. 양 기관은 이번 협력을 통해 병원 현장에서 활용할 수 있는 의료 AI 기술의 개발과 실증 기반을 마련하는 데 주력할 예정입니다. 구체적인 플랫폼 아키텍처, 참여 규모 및 상용화 일정 등 세부 사항은 현재 보도된 요약 정보에 포함되지 않았습니다.",
+      "takeaway": "통신사와 대형 병원의 개방형 플랫폼 협력은 국내 의료 AI 솔루션의 임상 현장 도입과 생태계 확장에 기여할 수 있습니다.",
+      "source_name": "전자신문",
+      "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9sNnR3b2p0RHozMjJtQ1A1blBrTGc4WVRENUp2bE1oVVdJZTZHQzdYVW5KSGV4ZnNvVkZweGdhMUpHT3JySm80VG9kVUhhUQ?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "2026-12-16-FDA-GRAIL-CANCER-BLOOD-TEST-APPROVAL",
+      "title": "FDA, 그레일(Grail) 혈액 기반 암 검출 검사 광범위 승인",
+      "original_title": "FDA grants broad approval to Grail’s cancer detection blood test",
+      "date": "2026-12-16",
+      "domain": "질환예측",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "인허가",
+      "summary": "미국 식품의약국(FDA)이 그레일(Grail)의 혈액 기반 암 검출 검사에 대해 광범위한 승인을 부여했습니다. 이번 인허가는 액체생검 기반의 다중암 조기 진단 기술이 규제 당국의 문턱을 넘어 임상 현장에서 활용될 수 있는 공식적인 기반을 마련한 사례입니다. 구체적인 적응증 범위, 민감도 및 특이도 수치, 임상시험 규모 등 세부 사항은 현재 제공된 요약 정보에는 포함되지 않았습니다.",
+      "takeaway": "FDA의 광범위한 승인은 액체생검 및 AI 기반 질환 조기 예측 기술의 상용화와 제도권 편입을 가속화하는 중요한 규제 이정표입니다.",
+      "source_name": "STAT",
+      "source_url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPMG9TTXpTNDhyb0g5R1hBV1RqUzlzTUdTN05uTmlGS05MOF9Wc2tUSzY4cExKRW9HRUVXbjVBS2MtMHpmMTRKTFhQbXF4dFhSVE1lMG5fRkN3a3d1akt2dTIyUFI2cS1GZHdtQmtRTmlDeFB6Mm5GaUx0OF8ySUh0MzRQbWlmWm1wRWVORFNHMV85OVNjb0xtQm5PWVpIS2kw?oc=5",
+      "is_followup": false
     }
   ]
 }

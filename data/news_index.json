@@ -1,1 +1,32 @@
-{"items": []}
+{
+  "items": [
+    {
+      "id": "20261223-YNA-AI-DRUG-INVESTMENT",
+      "title": "AI 신약·질병 진단 기술 개발에 내년 8천736억 원 투자 예정입니다",
+      "original_title": "",
+      "date": "2026-12-23",
+      "domain": "신약탐색",
+      "source_type": "뉴스",
+      "topic": "투자",
+      "summary": "내년 AI 기반 신약 탐색 및 질병 진단 기술 개발 분야에 총 8천736억 원 규모의 투자가 집행될 예정입니다. 이번 대규모 예산 투입은 드라이랩 기반 신약 개발과 AI 진단 기술의 연구개발을 가속화하기 위한 조치로 보고되었습니다. 다만 해당 후보 자료에는 세부 사업별 배분 내역이나 지원 대상 기관 등의 구체적 수치는 포함되지 않았습니다.",
+      "takeaway": "대규모 정책 투자가 확정됨에 따라 국내 AI 신약 탐색 및 진단 기술의 연구개발 생태계 확장 여부가 주목됩니다.",
+      "source_name": "연합뉴스",
+      "source_url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1iSkFVMHJCOEpYc1gzeVBTUjhmcllkRWl2ZTN6N1h0alBzZzRQS2RXaGw5TTJiOE9CZHRuZHJwNWhTMDJnNGk1X2tLcnU4b2M2ZS1FNElvQVliZ1XSAWBBVV95cUxOMkZsYk1xZmhCdmhTRnBuRzdEVWhDUE5JRXJoeDhUY01tbmp1ZlBLQ0xtNi1GdXVCRzNMbHBuVDMxNGlmaHcwYVN3eWhOSUktdXRZdHJreHBKc1hfbFdTa2U?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "20261223-ETNEWS-MFDS-DIGITAL-DRUG",
+      "title": "식약처, 디지털융합의약품 통합심사 및 규정 정비로 인허가 체계 가동",
+      "original_title": "",
+      "date": "2026-12-23",
+      "domain": "의료규제",
+      "source_type": "뉴스",
+      "topic": "인허가",
+      "summary": "식품의약품안전처가 디지털융합의약품에 대한 인허가 체계를 본격적으로 가동한다고 밝혔습니다. 이를 위해 식약처는 관련 통합심사 절차를 마련하고 기존 인허가 규정을 정비하고 있습니다. 의약품과 디지털 기술이 결합된 융복합 제품의 심사 기준이 구체화됨에 따라 제도적 예측 가능성이 높아질 것으로 예상됩니다.",
+      "takeaway": "통합심사 체계 가동으로 국내 디지털융합의약품의 상용화 및 인허가 절차의 효율성이 개선될 가능성이 있습니다.",
+      "source_name": "전자신문",
+      "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE8yVmRzSVl6ZkU2ejFhUXhENTRhUGFBSHBLa0w3WW9fZHdYWXRzR1A4WFA3bnpvWDE5TGlUM3JxN2tjeEhQajdFXzFqZ3FUdw?oc=5",
+      "is_followup": false
+    }
+  ]
+}

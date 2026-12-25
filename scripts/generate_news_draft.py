@@ -66,21 +66,61 @@ TIER1_OFFICIAL_DOMAINS: tuple[str, ...] = (
     "mfds.go.kr",
     "who.int",
     "nih.gov",
+    "health.google",
     "deepmind.google",
+    "blog.google",
     "isomorphiclabs.com",
-    "tempus.com",
-    "recursion.com",
-    "insilico.com",
+    "openai.com",
+    "anthropic.com",
+    "nvidia.com",
+    "nvidianews.nvidia.com",
+    "blogs.nvidia.com",
+    "aws.amazon.com",
+    "aboutamazon.com",
+    "apple.com",
+    "ai.meta.com",
+    "microsoft.com",
+    "blogs.microsoft.com",
+    "naver.com",
+    "navercorp.com",
+    "seerstech.com",
+    "aitrics.com",
+    "skylabs.io",
     "lunit.io",
     "vuno.co",
+    "jlkgroup.com",
+    "corelinesoft.com",
+    "deepnoid.com",
+    "weltcorp.com",
+    "aimmed.co.kr",
+    "standigm.com",
+    "syntekabio.com",
+    "kakaohealthcare.com",
+    "tempus.com",
+    "ekohealth.com",
+    "heartflow.com",
+    "recursion.com",
+    "insilico.com",
+    "schrodinger.com",
+    "generatebiomedicines.com",
+    "xaira.com",
+    "chaidiscovery.com",
     "aidoc.com",
     "viz.ai",
+    "paige.ai",
+    "pathai.com",
+    "qure.ai",
     "butterflynetwork.com",
     "abridge.com",
     "hippocraticai.com",
-    "microsoft.com",
-    "blogs.microsoft.com",
-    "blog.google",
+    "nabla.com",
+    "ambiencehealthcare.com",
+    "commure.com",
+    "concertai.com",
+    "bighealth.com",
+    "clicktherapeutics.com",
+    "akiliinteractive.com",
+    "omadahealth.com",
 )
 
 TIER2_WIRE_DOMAINS: tuple[str, ...] = (
@@ -88,8 +128,9 @@ TIER2_WIRE_DOMAINS: tuple[str, ...] = (
     "bloomberg.com",
     "wsj.com",
     "ft.com",
+    "apnews.com",
+    "afp.com",
     "yna.co.kr",
-    "nhk.or.jp",
     "nikkei.com",
 )
 
@@ -97,24 +138,33 @@ TIER3_MEDIA_DOMAINS: tuple[str, ...] = (
     "statnews.com",
     "fiercehealthcare.com",
     "fiercebiotech.com",
+    "endpts.com",
     "nature.com",
     "nejm.org",
     "thelancet.com",
+    "jamanetwork.com",
+    "bmj.com",
     "medcitynews.com",
     "mobihealthnews.com",
+    "biospectator.com",
+    "docdocdoc.co.kr",
     "theguardian.com",
+    "theinformation.com",
     "techcrunch.com",
     "theverge.com",
     "cnbc.com",
     "arstechnica.com",
     "wired.com",
     "technologyreview.com",
+    "nhk.or.jp",
     "lemonde.fr",
     "36kr.com",
     "jiqizhixin.com",
     "qbitai.com",
     "zdnet.co.kr",
     "etnews.com",
+    "hankyung.com",
+    "mk.co.kr",
     "bbc.com",
     "bbc.co.uk",
     "feeds.bbci.co.uk",
@@ -134,9 +184,6 @@ TIER3_MEDIA_DOMAINS: tuple[str, ...] = (
     "rthk.hk",
     "caixin.com",
     "caixinglobal.com",
-    "news.cn",
-    "xinhuanet.com",
-    "cgtn.com",
 )
 
 ALLOWED_SOURCE_DOMAINS: tuple[str, ...] = (
@@ -144,25 +191,38 @@ ALLOWED_SOURCE_DOMAINS: tuple[str, ...] = (
 )
 
 TIER1_OFFICIAL_MARKERS: tuple[str, ...] = (
-    "fda", "ema", "mfds", "식약처", "who", "nih", "deepmind", "isomorphic labs",
-    "tempus", "recursion", "insilico", "lunit", "루닛", "vuno", "뷰노",
-    "aidoc", "viz.ai", "abridge", "hippocratic ai",
+    "fda", "ema", "mfds", "식약처", "who", "nih",
+    "google health", "deepmind", "isomorphic labs", "openai", "anthropic",
+    "nvidia", "aws health", "apple health", "meta fair", "microsoft",
+    "네이버 헬스케어", "naver healthcare",
+    "씨어스", "씨어스테크놀로지", "seers", "에이아이트릭스", "aitrics",
+    "스카이랩스", "sky labs", "lunit", "루닛", "vuno", "뷰노",
+    "제이엘케이", "jlk", "코어라인소프트", "딥노이드", "웰트", "에임메드",
+    "스탠다임", "신테카바이오", "카카오헬스케어",
+    "tempus", "eko health", "heartflow", "recursion", "insilico",
+    "schrodinger", "schrödinger", "generate:biomedicines", "xaira", "chai discovery",
+    "aidoc", "viz.ai", "paige", "pathai", "qure.ai",
+    "abridge", "hippocratic ai", "nabla", "ambience healthcare", "commure", "concertai",
+    "big health", "click therapeutics", "akili", "omada health",
 )
 
 TIER2_WIRE_MARKERS: tuple[str, ...] = (
     "reuters", "bloomberg", "wall street journal", "wsj", "financial times",
-    "연합뉴스", "yonhap", "nhk", "nikkei",
+    "ap news", "associated press", "afp", "agence france-presse",
+    "연합뉴스", "yonhap", "nikkei",
 )
 
 TIER3_MEDIA_MARKERS: tuple[str, ...] = (
-    "stat news", "statnews", "fierce healthcare", "fierce biotech", "nature",
-    "nejm", "lancet", "medcity news", "mobihealthnews",
-    "techcrunch", "the verge", "wired", "mit technology review", "ars technica",
-    "cnbc", "the guardian", "le monde", "36kr", "机器之心", "jiqizhixin",
-    "量子位", "qbitai", "zdnet", "전자신문", "etnews", "bbc", "cnn", "npr",
-    "pbs", "kbs", "dw.com", "deutsche welle", "france 24", "france24",
-    "tagesschau", "cbc", "abc news", "scmp", "south china morning post",
-    "rthk", "caixin", "财新", "xinhua", "新华", "cgtn",
+    "stat news", "statnews", "fierce healthcare", "fierce biotech", "endpoints news",
+    "nature", "nejm", "lancet", "jama", "bmj", "medcity news", "mobihealthnews",
+    "바이오스펙테이터", "biospectator", "청년의사", "docdocdoc",
+    "the information", "techcrunch", "the verge", "wired", "mit technology review",
+    "ars technica", "cnbc", "the guardian", "nhk", "le monde", "36kr", "机器之心",
+    "jiqizhixin", "量子位", "qbitai", "zdnet", "전자신문", "etnews",
+    "한국경제", "hankyung", "매일경제", "maeil business",
+    "bbc", "cnn", "npr", "pbs", "kbs", "dw.com", "deutsche welle", "france 24",
+    "france24", "tagesschau", "cbc", "abc news", "scmp", "south china morning post",
+    "rthk", "caixin", "财新",
 )
 
 FOREIGN_EDITION_SUBDOMAIN_PREFIXES: tuple[str, ...] = (
@@ -204,6 +264,44 @@ def is_foreign_edition_source(url: str, source_name: str, publisher_url: str = "
             if any(marker in path for marker in FOREIGN_EDITION_PATH_MARKERS):
                 return True
     return False
+
+
+OFFICIAL_COMPANY_NAME_RULES: tuple[tuple[str, str], ...] = (
+    (r"(?<![A-Za-z])(?:Nvidia|nVidia)(?![A-Za-z])", "NVIDIA"),
+    (r"(?<![A-Za-z])ARM\s+Holdings(?![A-Za-z])", "Arm"),
+    (r"(?<![A-Za-z])ARM(?![A-Za-z])", "Arm"),
+    (r"(?<![A-Za-z])Open\s+AI(?![A-Za-z])", "OpenAI"),
+    (r"(?<![A-Za-z])Deepseek(?![A-Za-z])", "DeepSeek"),
+    (r"씨어스테크놀로지", "씨어스"),
+    (r"현대차그룹", "현대자동차그룹"),
+    (r"(?<![A-Za-z])Lunit(?![A-Za-z])", "루닛"),
+    (r"(?<![A-Za-z])(?:VUNO|Vuno)(?![A-Za-z])", "뷰노"),
+    (r"(?<![A-Za-z])AITRICS(?![A-Za-z])", "에이아이트릭스"),
+    (r"(?<![A-Za-z])Sky\s*Labs(?![A-Za-z])", "스카이랩스"),
+    (r"(?<![A-Za-z])Fanuc(?![A-Za-z])", "FANUC"),
+    (r"(?<![A-Za-z])Kuka(?![A-Za-z])", "KUKA"),
+    (r"(?<![A-Za-z])(?:Ubtech|UBTech)(?![A-Za-z])", "UBTECH"),
+    (r"(?<![A-Za-z])Dji(?![A-Za-z])", "DJI"),
+    (r"(?<![A-Za-z])Viz\s+AI(?![A-Za-z])", "Viz.ai"),
+    (r"(?<![A-Za-z])Qure\s+AI(?![A-Za-z])", "Qure.ai"),
+    (r"(?<![A-Za-z])Pony\s+AI(?![A-Za-z])", "Pony.ai"),
+    (r"(?<![A-Za-z])Path\s+AI(?![A-Za-z])", "PathAI"),
+    (r"(?<![A-Za-z])Concert\s+AI(?![A-Za-z])", "ConcertAI"),
+    (r"(?<![A-Za-z])Heartflow(?![A-Za-z])", "HeartFlow"),
+    (r"(?<![A-Za-z])Schrodinger(?![A-Za-z])", "Schrödinger"),
+    (r"(?<![A-Za-z])Generate\s+Biomedicines(?![A-Za-z])", "Generate:Biomedicines"),
+    (r"(?<![A-Za-z])InSilico\s+Medicine(?![A-Za-z])", "Insilico Medicine"),
+)
+
+
+def normalize_official_company_names(text: str) -> str:
+    """Enforce official canonical company names across generated Korean copy."""
+    out = str(text or "")
+    if not out:
+        return out
+    for pattern, replacement in OFFICIAL_COMPANY_NAME_RULES:
+        out = re.sub(pattern, replacement, out)
+    return out
 
 
 def is_korean_news_source(source_name: str, source_url: str = "") -> bool:
@@ -356,12 +454,19 @@ def enforce_formal_korean_style(text: str) -> str:
 
 HEALTHCARE_AI_KEYWORDS: tuple[str, ...] = (
     "medical ai", "healthcare ai", "health ai", "clinical ai", "의료 ai", "헬스케어 ai",
-    "디지털치료제", "디지털 치료제", "digital therapeutic", "dtx", "의료영상", "radiology ai",
-    "pathology ai", "디지털 병리", "질환예측", "질환 예측", "disease prediction",
-    "drug discovery", "in silico", "신약탐색", "ai 신약", "인실리코", "alphafold",
-    "isomorphic", "tempus", "recursion", "insilico", "lunit", "루닛", "vuno", "뷰노",
-    "aidoc", "viz.ai", "abridge", "hippocratic ai", "fda", "식약처", "mfds", "510(k)",
-    "emr", "ehr", "clinical documentation", "ambient scribe", "wearable", "ecg", "ppg",
+    "google health", "medgemma", "amie", "bionemo", "네이버 헬스케어", "naver healthcare",
+    "씨어스", "씨어스테크놀로지", "seers", "에이아이트릭스", "aitrics", "스카이랩스", "sky labs",
+    "제이엘케이", "jlk", "코어라인소프트", "딥노이드", "웰트", "에임메드", "스탠다임", "신테카바이오",
+    "카카오헬스케어", "디지털치료제", "디지털 치료제", "digital therapeutic", "dtx",
+    "의료영상", "radiology ai", "pathology ai", "디지털 병리", "질환예측", "질환 예측",
+    "disease prediction", "drug discovery", "in silico", "신약탐색", "ai 신약", "인실리코",
+    "alphafold", "isomorphic", "tempus", "eko health", "heartflow", "recursion", "insilico",
+    "schrödinger", "schrodinger", "generate:biomedicines", "xaira", "chai discovery",
+    "lunit", "루닛", "vuno", "뷰노", "aidoc", "viz.ai", "paige", "pathai", "qure.ai",
+    "abridge", "hippocratic ai", "nabla", "ambience healthcare", "commure", "concertai",
+    "big health", "click therapeutics", "akili", "omada health",
+    "fda", "식약처", "mfds", "510(k)", "emr", "ehr", "clinical documentation",
+    "ambient scribe", "wearable", "ecg", "ppg",
 )
 
 EXCLUDED_DOMAIN_KEYWORDS: tuple[str, ...] = (
@@ -603,31 +708,33 @@ def collect_candidates(
 ) -> list[dict[str, str]]:
     tier_sites = (
         "(site:reuters.com OR site:bloomberg.com OR site:wsj.com OR site:ft.com "
-        "OR site:statnews.com OR site:fiercehealthcare.com OR site:fiercebiotech.com "
-        "OR site:nature.com OR site:medcitynews.com OR site:mobihealthnews.com "
-        "OR site:cnbc.com OR site:techcrunch.com)"
+        "OR site:apnews.com OR site:statnews.com OR site:fiercehealthcare.com OR site:fiercebiotech.com "
+        "OR site:endpts.com OR site:nature.com OR site:nejm.org OR site:thelancet.com "
+        "OR site:jamanetwork.com OR site:bmj.com OR site:medcitynews.com OR site:mobihealthnews.com "
+        "OR site:cnbc.com OR site:theinformation.com OR site:techcrunch.com)"
     )
+    kr_sites = "(site:www.yna.co.kr OR site:zdnet.co.kr OR site:etnews.com OR site:hankyung.com OR site:mk.co.kr OR site:biospectator.com OR site:docdocdoc.co.kr)"
     if target_month:
         windows = _month_5day_windows(target_month)
         feeds = []
         for w_start, w_end in windows:
             tag = f"{w_start[5:]}~{w_end[5:]}"
             feeds.extend([
-                (f"Google News Medical Imaging/Prediction Backfill ({tag})", _gn_url(f"(\"medical AI\" OR \"healthcare AI\" OR \"radiology AI\" OR \"pathology AI\" OR \"disease prediction\" OR Aidoc OR \"Viz.ai\" OR Lunit) after:{w_start} before:{w_end}")),
-                (f"Google News DTx/Clinical Ops Backfill ({tag})", _gn_url(f"(\"digital therapeutic\" OR \"ambient scribe\" OR \"clinical AI\" OR \"EMR AI\" OR Abridge OR \"Hippocratic AI\" OR \"clinical trial AI\") after:{w_start} before:{w_end}")),
-                (f"Google News AI Drug Discovery Backfill ({tag})", _gn_url(f"(\"AI drug discovery\" OR \"in silico\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR Tempus) after:{w_start} before:{w_end}")),
+                (f"Google News Medical Imaging/Prediction Backfill ({tag})", _gn_url(f"(\"medical AI\" OR \"healthcare AI\" OR \"radiology AI\" OR \"pathology AI\" OR \"disease prediction\" OR \"Google Health\" OR MedGemma OR Aidoc OR \"Viz.ai\" OR Paige OR PathAI OR \"Qure.ai\" OR HeartFlow OR Lunit) after:{w_start} before:{w_end}")),
+                (f"Google News DTx/Clinical Ops Backfill ({tag})", _gn_url(f"(\"digital therapeutic\" OR \"ambient scribe\" OR \"clinical AI\" OR \"EMR AI\" OR Abridge OR \"Hippocratic AI\" OR Nabla OR \"Ambience Healthcare\" OR Commure OR ConcertAI OR \"Big Health\" OR \"Click Therapeutics\") after:{w_start} before:{w_end}")),
+                (f"Google News AI Drug Discovery Backfill ({tag})", _gn_url(f"(\"AI drug discovery\" OR \"in silico\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR Tempus OR Schrödinger OR \"Generate:Biomedicines\" OR Xaira OR \"Chai Discovery\" OR BioNeMo) after:{w_start} before:{w_end}")),
                 (f"Google News FDA/Regulation Backfill ({tag})", _gn_url(f"(FDA OR EMA) (\"AI\" OR \"algorithm\" OR \"medical device\" OR \"510(k)\") after:{w_start} before:{w_end}")),
-                (f"Google News KR Healthcare AI Backfill ({tag})", _gn_url(f"(의료 AI OR 헬스케어 AI OR 디지털치료제 OR 루닛 OR 뷰노 OR 식약처 AI OR 신약 AI) (site:www.yna.co.kr OR site:zdnet.co.kr OR site:etnews.com) after:{w_start} before:{w_end}", "hl=ko&gl=KR&ceid=KR:ko")),
+                (f"Google News KR Healthcare AI Backfill ({tag})", _gn_url(f"(씨어스 OR 씨어스테크놀로지 OR SEERS OR 에이아이트릭스 OR AITRICS OR 스카이랩스 OR 루닛 OR 뷰노 OR 제이엘케이 OR 코어라인소프트 OR 딥노이드 OR 웰트 OR 에임메드 OR 스탠다임 OR 신테카바이오 OR 카카오헬스케어 OR \"네이버 헬스케어\" OR 식약처 AI) {kr_sites} after:{w_start} before:{w_end}", "hl=ko&gl=KR&ceid=KR:ko")),
             ])
     else:
         gn_days = max(lookback_days, 3)
         gn_wide = max(lookback_days, 7)
         feeds = [
-            ("Google News Medical Imaging/Prediction", _gn_url(f"(\"medical AI\" OR \"healthcare AI\" OR \"radiology AI\" OR \"pathology AI\" OR \"disease prediction\" OR Aidoc OR \"Viz.ai\" OR Lunit) {tier_sites} when:{gn_days}d")),
-            ("Google News DTx/Clinical Ops", _gn_url(f"(\"digital therapeutic\" OR \"ambient scribe\" OR \"clinical AI\" OR \"EMR AI\" OR Abridge OR \"Hippocratic AI\" OR \"clinical trial AI\") {tier_sites} when:{gn_wide}d")),
-            ("Google News AI Drug Discovery", _gn_url(f"(\"AI drug discovery\" OR \"in silico\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR Tempus) {tier_sites} when:{gn_wide}d")),
+            ("Google News Medical Imaging/Prediction", _gn_url(f"(\"medical AI\" OR \"healthcare AI\" OR \"radiology AI\" OR \"pathology AI\" OR \"disease prediction\" OR \"Google Health\" OR MedGemma OR Aidoc OR \"Viz.ai\" OR Paige OR PathAI OR \"Qure.ai\" OR HeartFlow OR Lunit) {tier_sites} when:{gn_days}d")),
+            ("Google News DTx/Clinical Ops", _gn_url(f"(\"digital therapeutic\" OR \"ambient scribe\" OR \"clinical AI\" OR \"EMR AI\" OR Abridge OR \"Hippocratic AI\" OR Nabla OR \"Ambience Healthcare\" OR Commure OR ConcertAI OR \"Big Health\" OR \"Click Therapeutics\") {tier_sites} when:{gn_wide}d")),
+            ("Google News AI Drug Discovery", _gn_url(f"(\"AI drug discovery\" OR \"in silico\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR Tempus OR Schrödinger OR \"Generate:Biomedicines\" OR Xaira OR \"Chai Discovery\" OR BioNeMo) {tier_sites} when:{gn_wide}d")),
             ("Google News FDA/Regulation", _gn_url(f"(FDA OR EMA) (\"AI\" OR \"algorithm\" OR \"medical device\" OR \"510(k)\") {tier_sites} when:{gn_wide}d")),
-            ("Google News KR Healthcare AI", _gn_url(f"(의료 AI OR 헬스케어 AI OR 디지털치료제 OR 루닛 OR 뷰노 OR 식약처 AI OR 신약 AI) (site:www.yna.co.kr OR site:zdnet.co.kr OR site:etnews.com) when:{gn_days}d", "hl=ko&gl=KR&ceid=KR:ko")),
+            ("Google News KR Healthcare AI", _gn_url(f"(씨어스 OR 씨어스테크놀로지 OR SEERS OR 에이아이트릭스 OR AITRICS OR 스카이랩스 OR 루닛 OR 뷰노 OR 제이엘케이 OR 코어라인소프트 OR 딥노이드 OR 웰트 OR 에임메드 OR 스탠다임 OR 신테카바이오 OR 카카오헬스케어 OR \"네이버 헬스케어\" OR 식약처 AI) {kr_sites} when:{gn_days}d", "hl=ko&gl=KR&ceid=KR:ko")),
             ("BBC Health", "https://feeds.bbci.co.uk/news/health/rss.xml"),
             ("CNBC Health", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000108"),
         ]
@@ -788,6 +895,7 @@ def build_prompt(
         "- 휴머노이드·자율주행·산업로보틱스·드론 기사 (피지컬 AI 섹터 관할)\n"
         "- 단순 주가 등락 중계, 미확인 루머, 의학적 근거 없는 건강 상식 칼럼\n\n"
         "문체·어조 강제 통일 규칙 (어느 모델로 실행되든 반드시 준수):\n"
+        "- 기업명은 반드시 공식 사명 표기(씨어스[씨어스테크놀로지/SEERS 대신], 에이아이트릭스, 스카이랩스, 루닛, 뷰노, Viz.ai, Qure.ai, PathAI, ConcertAI, HeartFlow, Schrödinger, Generate:Biomedicines, Insilico Medicine, NVIDIA, Google Health, 네이버 헬스케어연구소 등)를 따르십시오. 빅테크·프론티어 AI 랩은 의료·임상·신약·헬스케어 AI 발표만 포함하십시오.\n"
         "- summary와 takeaway의 모든 문장은 예외 없이 정중한 격식체('~습니다.', '~입니다.')로만 종결하십시오.\n"
         "- 평서체('~다.', '~했다.', '~된다.', '~있다.'), 개조식('~함', '~임'), 해요체('~요.'), 감정적 과장 수식어는 절대 사용하지 마십시오.\n"
         "- 단정적·과장된 평가 금지: 전임상·초기 임상·후향적 연구 결과에 대해 '완치 가능하다', '의사를 완전히 대체한다', '획기적 치료법이 완성됐다' 같은 단정 표현을 쓰지 마십시오. '후향적 연구에서 ~로 보고되었습니다', 'FDA 510(k) 승인을 받았습니다', '대규모 전향적 임상 검증이 남아 있습니다'처럼 근거 수준과 인허가 단계를 객관적으로 서술하십시오.\n"
@@ -1082,8 +1190,9 @@ def main(argv: list[str] | None = None) -> int:
     created = 0
 
     for item in candidates:
-        item.summary = enforce_formal_korean_style(item.summary)
-        item.takeaway = enforce_formal_korean_style(item.takeaway)
+        item.title = normalize_official_company_names(item.title)
+        item.summary = normalize_official_company_names(enforce_formal_korean_style(item.summary))
+        item.takeaway = normalize_official_company_names(enforce_formal_korean_style(item.takeaway))
         if item.item_id in reported_map or item.item_id in existing_ids or item.source_url in existing_urls:
             continue
         if not is_clean_item(item):

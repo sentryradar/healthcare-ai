@@ -1,6 +1,21 @@
 {
   "items": [
     {
+      "id": "20261224-KAISER-AI-ETHICS-01",
+      "title": "카이저 퍼머넌트 간호사들, 병원 AI 도구 도입에 따른 환자 프라이버시 및 안전성 위협 우려 제기",
+      "original_title": "Kaiser Nurses: AI Use is Jeopardizing Patient Privacy and Safety",
+      "date": "2026-12-24",
+      "domain": "의료규제",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "AI윤리",
+      "summary": "미국 의료기관 카이저 퍼머넌트(Kaiser Permanente) 샌프란시스코 지점의 간호사들이 병원 내 AI 도구 사용이 환자 안전과 개인정보 보호를 위협하고 있다는 우려를 제기했습니다. 현장에서 근무하는 한 간호사는 AI 도구가 간호사의 임상적 판단력을 약화시키고 환자 안전을 저해한다고 지적했습니다. 또 다른 간호사는 AI가 환자와의 통화 내용을 청취한 뒤 이를 간호사에 대한 일대일 평가나 징계에 활용하고 있어 환자 프라이버시가 침해되고 있다고 밝혔습니다. 이번 보도는 의료 현장에 도입되는 AI 시스템의 임상 안전성과 환자 데이터 보호, 의료진 관리 활용을 둘러싼 윤리적 쟁점을 부각했습니다.",
+      "takeaway": "병원 운영 및 환자 응대에 AI 도구를 도입할 때 임상 안전성 검증과 환자 프라이버시 보호, 의료진 대상 활용 기준에 대한 거버넌스 정립이 요구됩니다.",
+      "source_name": "MedCity News",
+      "source_url": "https://medcitynews.com/2026/12/kaiser-nurse-ai-listens-to-patient-calls-and-is-used-to-discipline-nurses/",
+      "is_followup": false
+    },
+    {
       "id": "20261223-YNA-AI-DRUG-INVESTMENT",
       "title": "AI 신약·질병 진단 기술 개발에 내년 8천736억 원 투자 예정",
       "original_title": "",

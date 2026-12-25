@@ -37,7 +37,9 @@ DEFAULT_DRAFT_MODEL_CHAIN: tuple[str, ...] = (
 )
 TRIAGE_CHUNK_SIZE = 80
 DRAFT_MEGA_BATCH_SIZE = 35
+DRAFT_GEMMA_BATCH_SIZE = 5
 MIN_CALL_INTERVAL_SECONDS = 13.0
+GEMMA_BACKFILL_CALL_INTERVAL_SECONDS = 65.0
 RETENTION_DAYS = 14
 MAX_RUN_SECONDS = 780
 
@@ -555,6 +557,20 @@ def _month_bounds(target_month: str) -> tuple[str, str]:
     return start, end
 
 
+def _month_5day_windows(target_month: str) -> list[tuple[str, str]]:
+    """Split YYYY-MM into 6 five-day windows to avoid Google News RSS 100-item cap."""
+    start, next_month = _month_bounds(target_month)
+    ym = start[:7]
+    return [
+        (f"{ym}-01", f"{ym}-06"),
+        (f"{ym}-06", f"{ym}-11"),
+        (f"{ym}-11", f"{ym}-16"),
+        (f"{ym}-16", f"{ym}-21"),
+        (f"{ym}-21", f"{ym}-26"),
+        (f"{ym}-26", next_month),
+    ]
+
+
 def _gn_url(query: str, loc: str = "hl=en-US&gl=US&ceid=US:en") -> str:
     return f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&{loc}"
 
@@ -572,14 +588,17 @@ def collect_candidates(
         "OR site:cnbc.com OR site:techcrunch.com)"
     )
     if target_month:
-        start_str, end_str = _month_bounds(target_month)
-        feeds = [
-            ("Google News Medical Imaging/Prediction Backfill", _gn_url(f"(\"medical AI\" OR \"healthcare AI\" OR \"radiology AI\" OR \"pathology AI\" OR \"disease prediction\" OR Aidoc OR \"Viz.ai\" OR Lunit) {tier_sites} after:{start_str} before:{end_str}")),
-            ("Google News DTx/Clinical Ops Backfill", _gn_url(f"(\"digital therapeutic\" OR \"ambient scribe\" OR \"clinical AI\" OR \"EMR AI\" OR Abridge OR \"Hippocratic AI\" OR \"clinical trial AI\") {tier_sites} after:{start_str} before:{end_str}")),
-            ("Google News AI Drug Discovery Backfill", _gn_url(f"(\"AI drug discovery\" OR \"in silico\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR Tempus) {tier_sites} after:{start_str} before:{end_str}")),
-            ("Google News FDA/Regulation Backfill", _gn_url(f"(FDA OR EMA) (\"AI\" OR \"algorithm\" OR \"medical device\" OR \"510(k)\") {tier_sites} after:{start_str} before:{end_str}")),
-            ("Google News KR Healthcare AI Backfill", _gn_url(f"(의료 AI OR 헬스케어 AI OR 디지털치료제 OR 루닛 OR 뷰노 OR 식약처 AI OR 신약 AI) (site:www.yna.co.kr OR site:zdnet.co.kr OR site:etnews.com) after:{start_str} before:{end_str}", "hl=ko&gl=KR&ceid=KR:ko")),
-        ]
+        windows = _month_5day_windows(target_month)
+        feeds = []
+        for w_start, w_end in windows:
+            tag = f"{w_start[5:]}~{w_end[5:]}"
+            feeds.extend([
+                (f"Google News Medical Imaging/Prediction Backfill ({tag})", _gn_url(f"(\"medical AI\" OR \"healthcare AI\" OR \"radiology AI\" OR \"pathology AI\" OR \"disease prediction\" OR Aidoc OR \"Viz.ai\" OR Lunit) after:{w_start} before:{w_end}")),
+                (f"Google News DTx/Clinical Ops Backfill ({tag})", _gn_url(f"(\"digital therapeutic\" OR \"ambient scribe\" OR \"clinical AI\" OR \"EMR AI\" OR Abridge OR \"Hippocratic AI\" OR \"clinical trial AI\") after:{w_start} before:{w_end}")),
+                (f"Google News AI Drug Discovery Backfill ({tag})", _gn_url(f"(\"AI drug discovery\" OR \"in silico\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR Tempus) after:{w_start} before:{w_end}")),
+                (f"Google News FDA/Regulation Backfill ({tag})", _gn_url(f"(FDA OR EMA) (\"AI\" OR \"algorithm\" OR \"medical device\" OR \"510(k)\") after:{w_start} before:{w_end}")),
+                (f"Google News KR Healthcare AI Backfill ({tag})", _gn_url(f"(의료 AI OR 헬스케어 AI OR 디지털치료제 OR 루닛 OR 뷰노 OR 식약처 AI OR 신약 AI) (site:www.yna.co.kr OR site:zdnet.co.kr OR site:etnews.com) after:{w_start} before:{w_end}", "hl=ko&gl=KR&ceid=KR:ko")),
+            ])
     else:
         gn_days = max(lookback_days, 3)
         gn_wide = max(lookback_days, 7)
@@ -605,8 +624,11 @@ def collect_candidates(
         added = 0
         try:
             if "news.google.com" in feed_url:
-                time.sleep(0.8)
+                time.sleep(1.2 if target_month else 0.8)
             resp = requests.get(feed_url, headers=HTTP_HEADERS, timeout=10)
+            if target_month and resp.status_code == 503:
+                time.sleep(3.0)
+                resp = requests.get(feed_url, headers=HTTP_HEADERS, timeout=10)
             if not resp.ok:
                 print(f"[Feed] {source_label}: HTTP {resp.status_code}", flush=True)
                 continue
@@ -835,6 +857,7 @@ def call_gemini_with_retry_and_fallback(
     schema: dict[str, Any],
     models: list[str] | None = None,
     max_output_tokens: int = 8192,
+    gemma_min_interval: float | None = None,
 ) -> tuple[str, str]:
     model_chain = models if models is not None else resolve_model_chain()
     http_timeout = float(os.getenv("GEMINI_HTTP_TIMEOUT", "45") or "45")
@@ -843,8 +866,13 @@ def call_gemini_with_retry_and_fallback(
     saw_quota_error = False
     for model_name in model_chain:
         rpm_retried = False
+        pace_interval = (
+            gemma_min_interval
+            if (gemma_min_interval is not None and model_name.startswith("gemma"))
+            else MIN_CALL_INTERVAL_SECONDS
+        )
         for attempt in range(1, 4):
-            _pace_model_call(model_name)
+            _pace_model_call(model_name, min_interval=pace_interval)
             print(f"[Gemini] Requesting {model_name} (attempt {attempt}/3)...", flush=True)
             try:
                 with _wall_clock_timeout(wall_timeout):
@@ -997,10 +1025,15 @@ def main(argv: list[str] | None = None) -> int:
     candidates: list[HealthcareNewsItem] = []
     draft_model = "none"
     if selected:
-        enriched = enrich_selected_candidates_with_body(selected)
+        is_gemma_backfill = bool(is_backfill and resolve_model_chain()[0].startswith("gemma"))
+        batch_size = DRAFT_GEMMA_BATCH_SIZE if is_gemma_backfill else DRAFT_MEGA_BATCH_SIZE
+        gemma_interval = GEMMA_BACKFILL_CALL_INTERVAL_SECONDS if is_gemma_backfill else None
+        enriched = enrich_selected_candidates_with_body(
+            selected, max_chars=1200 if is_gemma_backfill else 2500
+        )
         schema = strip_schema_constraints(HealthcareNewsBatchResponse.model_json_schema())
-        for i in range((len(enriched) + DRAFT_MEGA_BATCH_SIZE - 1) // DRAFT_MEGA_BATCH_SIZE):
-            chunk = enriched[i * DRAFT_MEGA_BATCH_SIZE : (i + 1) * DRAFT_MEGA_BATCH_SIZE]
+        for i in range((len(enriched) + batch_size - 1) // batch_size):
+            chunk = enriched[i * batch_size : (i + 1) * batch_size]
             try:
                 raw_json, draft_model = call_gemini_with_retry_and_fallback(
                     client,
@@ -1008,6 +1041,7 @@ def main(argv: list[str] | None = None) -> int:
                     build_prompt(args.lookback_days, active_story_keys, chunk, target_month=target_month),
                     schema,
                     max_output_tokens=8192,
+                    gemma_min_interval=gemma_interval,
                 )
                 payload = json.loads(raw_json) if raw_json else {}
                 for raw_item in payload.get("items", []) if isinstance(payload, dict) else []:

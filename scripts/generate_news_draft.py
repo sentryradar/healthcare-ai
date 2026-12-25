@@ -117,6 +117,11 @@ TIER1_OFFICIAL_DOMAINS: tuple[str, ...] = (
     "ambiencehealthcare.com",
     "commure.com",
     "concertai.com",
+    "epic.com",
+    "oracle.com",
+    "athenahealth.com",
+    "meditech.com",
+    "veeva.com",
     "bighealth.com",
     "clicktherapeutics.com",
     "akiliinteractive.com",
@@ -205,6 +210,8 @@ TIER1_OFFICIAL_MARKERS: tuple[str, ...] = (
     "schrodinger", "schrödinger", "generate:biomedicines", "xaira", "chai discovery",
     "aidoc", "viz.ai", "paige", "pathai", "qure.ai",
     "abridge", "hippocratic ai", "nabla", "ambience healthcare", "commure", "concertai",
+    "epic systems", "oracle health", "dragon copilot", "dax copilot", "nuance",
+    "athenahealth", "meditech", "veeva",
     "big health", "click therapeutics", "akili", "omada health",
 )
 
@@ -467,9 +474,13 @@ HEALTHCARE_AI_KEYWORDS: tuple[str, ...] = (
     "schrödinger", "schrodinger", "generate:biomedicines", "xaira", "chai discovery",
     "lunit", "루닛", "vuno", "뷰노", "aidoc", "viz.ai", "paige", "pathai", "qure.ai",
     "abridge", "hippocratic ai", "nabla", "ambience healthcare", "commure", "concertai",
+    "epic systems", "oracle health", "dragon copilot", "dax copilot", "nuance",
+    "athenahealth", "meditech", "veeva",
     "big health", "click therapeutics", "akili", "omada health",
     "fda", "식약처", "mfds", "510(k)", "emr", "ehr", "clinical documentation",
     "ambient scribe", "wearable", "ecg", "ppg",
+    "medical ai ethics", "ai ethics", "algorithmic bias", "clinical safety",
+    "patient privacy", "hipaa", "eu ai act", "의료 ai 윤리", "알고리즘 편향",
 )
 
 EXCLUDED_DOMAIN_KEYWORDS: tuple[str, ...] = (
@@ -486,7 +497,7 @@ BANNED_SLOP_PHRASES: tuple[str, ...] = (
 def load_topic_tags() -> list[str]:
     default_tags = [
         "인허가", "임상결과", "제품출시", "보험수가", "병원도입",
-        "파운데이션", "데이터규제", "투자", "파트너십", "상용화",
+        "파운데이션", "데이터규제", "AI윤리", "투자", "파트너십", "상용화",
     ]
     if not TOPIC_TAGS_PATH.exists():
         return default_tags
@@ -512,6 +523,7 @@ def normalize_single_topic(raw_topic: str, known_tags: list[str]) -> str:
         (("수가", "보험", "reimbursement", "medicare", "cms"), "보험수가"),
         (("병원", "도입", "배포", "hospital", "health system"), "병원도입"),
         (("파운데이션", "모델", "foundation", "alphafold"), "파운데이션"),
+        (("윤리", "편향", "프라이버시", "안전성", "환각", "ethics", "bias", "safety", "hallucination", "governance"), "AI윤리"),
         (("규제", "개인정보", "hipaa", "데이터", "regulation", "privacy"), "데이터규제"),
         (("투자", "펀딩", "funding", "investment"), "투자"),
         (("파트너", "계약", "협력", "partnership"), "파트너십"),
@@ -709,38 +721,45 @@ def collect_candidates(
     seen_urls: dict[str, Any],
     target_month: str = "",
 ) -> list[dict[str, str]]:
-    tier_sites = (
-        "(site:reuters.com OR site:bloomberg.com OR site:wsj.com OR site:ft.com "
-        "OR site:apnews.com OR site:statnews.com OR site:fiercehealthcare.com OR site:fiercebiotech.com "
-        "OR site:endpts.com OR site:nature.com OR site:nejm.org OR site:thelancet.com "
-        "OR site:jamanetwork.com OR site:bmj.com OR site:medcitynews.com OR site:mobihealthnews.com "
-        "OR site:cnbc.com OR site:theinformation.com OR site:techcrunch.com)"
-    )
     kr_sites = "(site:www.yna.co.kr OR site:zdnet.co.kr OR site:etnews.com OR site:hankyung.com OR site:mk.co.kr OR site:biospectator.com OR site:docdocdoc.co.kr)"
+    en_query_specs: tuple[tuple[str, str, int], ...] = (
+        ("Google News EMR/EHR AI", "(\"Epic Systems\" OR \"Oracle Health\" OR \"Dragon Copilot\" OR \"DAX Copilot\" OR \"EMR AI\" OR \"EHR AI\")", 7),
+        ("Google News Clinical Scribe/Ops", "(\"ambient scribe\" OR Abridge OR \"Hippocratic AI\" OR Nabla OR \"Ambience Healthcare\" OR Commure)", 7),
+        ("Google News Medical Imaging", "(\"radiology AI\" OR \"pathology AI\" OR Aidoc OR \"Viz.ai\" OR PathAI OR \"Qure.ai\")", 3),
+        ("Google News Disease Prediction", "(\"medical AI\" OR \"healthcare AI\" OR \"disease prediction\" OR \"Google Health\" OR MedGemma OR HeartFlow)", 3),
+        ("Google News Digital Therapeutics", "(\"digital therapeutic\" OR \"Big Health\" OR \"Click Therapeutics\" OR \"Omada Health\" OR \"Eko Health\" OR ConcertAI)", 7),
+        ("Google News AI Drug Discovery A", "(\"AI drug discovery\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR BioNeMo)", 7),
+        ("Google News AI Drug Discovery B", "(\"in silico\" drug OR Tempus OR Schrödinger OR \"Generate:Biomedicines\" OR Xaira OR \"Chai Discovery\")", 7),
+        ("Google News Regulation & AI Ethics", "(FDA OR EMA OR HIPAA) (\"medical AI\" OR \"clinical AI\" OR \"AI ethics\" OR \"algorithmic bias\" OR \"510(k)\")", 7),
+    )
+    kr_query_specs: tuple[tuple[str, str], ...] = (
+        ("Google News KR Healthcare A", f"(씨어스 OR 씨어스테크놀로지 OR 에이아이트릭스 OR 스카이랩스 OR 루닛 OR 뷰노) {kr_sites}"),
+        ("Google News KR Healthcare B", f"(제이엘케이 OR 코어라인소프트 OR 딥노이드 OR 카카오헬스케어 OR \"네이버 헬스케어\" OR \"식약처 AI\") {kr_sites}"),
+    )
     if target_month:
         windows = _month_5day_windows(target_month)
         feeds = []
         for w_start, w_end in windows:
             tag = f"{w_start[5:]}~{w_end[5:]}"
-            feeds.extend([
-                (f"Google News Medical Imaging/Prediction Backfill ({tag})", _gn_url(f"(\"medical AI\" OR \"healthcare AI\" OR \"radiology AI\" OR \"pathology AI\" OR \"disease prediction\" OR \"Google Health\" OR MedGemma OR Aidoc OR \"Viz.ai\" OR Paige OR PathAI OR \"Qure.ai\" OR HeartFlow OR Lunit) after:{w_start} before:{w_end}")),
-                (f"Google News DTx/Clinical Ops Backfill ({tag})", _gn_url(f"(\"digital therapeutic\" OR \"ambient scribe\" OR \"clinical AI\" OR \"EMR AI\" OR Abridge OR \"Hippocratic AI\" OR Nabla OR \"Ambience Healthcare\" OR Commure OR ConcertAI OR \"Big Health\" OR \"Click Therapeutics\") after:{w_start} before:{w_end}")),
-                (f"Google News AI Drug Discovery Backfill ({tag})", _gn_url(f"(\"AI drug discovery\" OR \"in silico\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR Tempus OR Schrödinger OR \"Generate:Biomedicines\" OR Xaira OR \"Chai Discovery\" OR BioNeMo) after:{w_start} before:{w_end}")),
-                (f"Google News FDA/Regulation Backfill ({tag})", _gn_url(f"(FDA OR EMA) (\"AI\" OR \"algorithm\" OR \"medical device\" OR \"510(k)\") after:{w_start} before:{w_end}")),
-                (f"Google News KR Healthcare AI Backfill ({tag})", _gn_url(f"(씨어스 OR 씨어스테크놀로지 OR SEERS OR 에이아이트릭스 OR AITRICS OR 스카이랩스 OR 루닛 OR 뷰노 OR 제이엘케이 OR 코어라인소프트 OR 딥노이드 OR 웰트 OR 에임메드 OR 스탠다임 OR 신테카바이오 OR 카카오헬스케어 OR \"네이버 헬스케어\" OR 식약처 AI) {kr_sites} after:{w_start} before:{w_end}", "hl=ko&gl=KR&ceid=KR:ko")),
-            ])
+            for label, query, _days in en_query_specs:
+                feeds.append((f"{label} Backfill ({tag})", _gn_url(f"{query} after:{w_start} before:{w_end}")))
+            for label, query in kr_query_specs:
+                feeds.append((f"{label} Backfill ({tag})", _gn_url(f"{query} after:{w_start} before:{w_end}", "hl=ko&gl=KR&ceid=KR:ko")))
     else:
-        gn_days = max(lookback_days, 3)
-        gn_wide = max(lookback_days, 7)
-        feeds = [
-            ("Google News Medical Imaging/Prediction", _gn_url(f"(\"medical AI\" OR \"healthcare AI\" OR \"radiology AI\" OR \"pathology AI\" OR \"disease prediction\" OR \"Google Health\" OR MedGemma OR Aidoc OR \"Viz.ai\" OR Paige OR PathAI OR \"Qure.ai\" OR HeartFlow OR Lunit) {tier_sites} when:{gn_days}d")),
-            ("Google News DTx/Clinical Ops", _gn_url(f"(\"digital therapeutic\" OR \"ambient scribe\" OR \"clinical AI\" OR \"EMR AI\" OR Abridge OR \"Hippocratic AI\" OR Nabla OR \"Ambience Healthcare\" OR Commure OR ConcertAI OR \"Big Health\" OR \"Click Therapeutics\") {tier_sites} when:{gn_wide}d")),
-            ("Google News AI Drug Discovery", _gn_url(f"(\"AI drug discovery\" OR \"in silico\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR Tempus OR Schrödinger OR \"Generate:Biomedicines\" OR Xaira OR \"Chai Discovery\" OR BioNeMo) {tier_sites} when:{gn_wide}d")),
-            ("Google News FDA/Regulation", _gn_url(f"(FDA OR EMA) (\"AI\" OR \"algorithm\" OR \"medical device\" OR \"510(k)\") {tier_sites} when:{gn_wide}d")),
-            ("Google News KR Healthcare AI", _gn_url(f"(씨어스 OR 씨어스테크놀로지 OR SEERS OR 에이아이트릭스 OR AITRICS OR 스카이랩스 OR 루닛 OR 뷰노 OR 제이엘케이 OR 코어라인소프트 OR 딥노이드 OR 웰트 OR 에임메드 OR 스탠다임 OR 신테카바이오 OR 카카오헬스케어 OR \"네이버 헬스케어\" OR 식약처 AI) {kr_sites} when:{gn_days}d", "hl=ko&gl=KR&ceid=KR:ko")),
+        feeds = []
+        for label, query, min_days in en_query_specs:
+            feeds.append((label, _gn_url(f"{query} when:{max(lookback_days, min_days)}d")))
+        kr_days = max(lookback_days, 3)
+        for label, query in kr_query_specs:
+            feeds.append((label, _gn_url(f"{query} when:{kr_days}d", "hl=ko&gl=KR&ceid=KR:ko")))
+        feeds.extend([
+            ("STAT News", "https://www.statnews.com/feed/"),
+            ("Fierce Healthcare", "https://www.fiercehealthcare.com/rss/xml"),
+            ("Endpoints News", "https://endpts.com/feed/"),
+            ("MedCity News", "https://medcitynews.com/feed/"),
             ("BBC Health", "https://feeds.bbci.co.uk/news/health/rss.xml"),
             ("CNBC Health", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000108"),
-        ]
+        ])
     reported_source_urls = {
         str(entry.get("source_url", "")).strip()
         for entry in reported_map.values()
@@ -817,8 +836,8 @@ def build_triage_prompt(active_story_keys: list[str], candidates: list[dict[str,
         "- 대상 도메인 (6개): 질환예측, 의료영상, 디지털치료제, 임상운영, 신약탐색, 의료규제\n"
         "- 주제: AI 기반 질환 조기 예측·위험도 분류·생체신호(ECG·PPG·웨어러블) 분석, "
         "AI 의료영상 판독·디지털 병리(CT·MRI·X-ray·내시경), 디지털 치료제(DTx)·모바일 처방형 소프트웨어, "
-        "병원 EMR·임상 문서 자동화·임상시험 환자 매칭 등 임상운영 AI, 인실리코(In-silico) 분자 설계·타깃 발굴 등 드라이랩 기반 AI 신약탐색, "
-        "FDA·식약처(MFDS)·CE·EMA의 AI 의료기기 인허가·보험수가·의료 데이터 규제\n"
+        "병원 EMR·임상 문서 자동화(Epic Systems·Oracle Health·Dragon Copilot·athenahealth·MEDITECH·Veeva 등)·임상시험 환자 매칭 등 임상운영 AI, 인실리코(In-silico) 분자 설계·타깃 발굴 등 드라이랩 기반 AI 신약탐색, "
+        "FDA·식약처(MFDS)·CE·EMA의 AI 의료기기 인허가·보험수가·의료 데이터 규제 및 의료 AI 윤리(알고리즘 편향·환자 프라이버시·임상 안전성·환각 통제·HIPAA·EU AI Act·WHO 거버넌스)\n"
         "- 단독 공식 발표나 단일 매체 기사라도 위 기준에 부합하는 실질적 뉴스라면 반드시 선택하십시오. 화제성(중복 보도 수)은 선택 기준이 아닙니다.\n\n"
         "[2. 제외 기준 (Exclude)]\n"
         "- AI·알고리즘·소프트웨어와 무관한 순수 웨트랩(wet-lab) 기초 생물학·세포실험·전통 제약사 신약 영업·일반 병원 홍보 기사\n"
@@ -890,7 +909,7 @@ def build_prompt(
         period_line
         + "포함 범위 (오직 아래 드라이랩 기반 헬스케어 AI 도메인 6개에 해당하는 뉴스만 수집):\n"
         "- domain 필드 허용값 (6개 중 정확히 1개 선택): 질환예측, 의료영상, 디지털치료제, 임상운영, 신약탐색, 의료규제\n"
-        "- 대상 주제: AI 질환 조기 예측·생체신호 분석, AI 의료영상·디지털 병리 판독, 디지털 치료제(DTx), 병원 EMR·임상시험 운영 AI, 인실리코(In-silico) 드라이랩 AI 신약탐색, FDA·식약처·EMA·CE AI 의료기기 인허가·보험수가·의료 데이터 규제\n\n"
+        "- 대상 주제: AI 질환 조기 예측·생체신호 분석, AI 의료영상·디지털 병리 판독, 디지털 치료제(DTx), 병원 EMR(Epic·Oracle Health·Dragon Copilot 등)·임상시험 운영 AI, 인실리코(In-silico) 드라이랩 AI 신약탐색, FDA·식약처·EMA·CE AI 의료기기 인허가·보험수가·의료 데이터 규제 및 AI 윤리(알고리즘 편향·환자 프라이버시·임상 안전성·환각 통제·HIPAA·EU AI Act·WHO 거버넌스)\n\n"
         "엄격한 제외 범위 (하나라도 해당하면 절대 포함하지 말 것):\n"
         "- AI와 무관한 순수 웨트랩(wet-lab) 기초 실험·전통 제약 영업·일반 병원 홍보 기사\n"
         "- 범용 LLM·챗봇·개발도구 기사 (프론티어 AI 섹터 관할)\n"
@@ -906,7 +925,7 @@ def build_prompt(
         "출처 및 카드 압축 작성 원칙 (Google Search 그라운딩 미사용):\n"
         "1. 아래 1차 선별을 통과한 후보 목록의 URL과 사실만 바탕으로 작성하고, 후보에 없는 수치나 URL을 지어내지 마십시오.\n"
         "2. 공신력 검증, source_type 및 원문 제목 병기: tier1_official(규제 기관·공식 뉴스룸)은 source_type='공식', tier2_wire/tier3_media(신뢰 통신사·국영/공영 방송·의료/바이오 전문 매체)는 source_type='뉴스'로 표기하십시오. tier3_media 미만 출처는 절대 포함하지 마십시오. 특히 tier2_wire 및 tier3_media의 외국어 기사는 반드시 original_title에 원문 제목을 그대로 병기하되, ' - Reuters', ' - Bloomberg.com' 같은 언론사 접미사는 절대 포함하지 마십시오(한국어 원문 기사 또는 공식 발표는 original_title=\"\").\n"
-        "3. 태그 및 지역 규칙: topic에는 '/'나 중간점 없이 반드시 단일 태그('인허가', '임상결과', '제품출시', '보험수가', '병원도입', '파운데이션', '데이터규제', '투자', '파트너십', '상용화' 중 1개)만 작성하십시오. region에는 언론사 국적이 아니라 뉴스 주체(기업·기관·현장) 기준으로 한국이 주체면 '국내', 해외가 주체면 '해외'를 지정하십시오. title은 '~입니다/~습니다' 종결을 피하고 간결한 명사형 헤드라인으로 작성하십시오.\n"
+        "3. 태그 및 지역 규칙: topic에는 '/'나 중간점 없이 반드시 단일 태그('인허가', '임상결과', '제품출시', '보험수가', '병원도입', '파운데이션', '데이터규제', 'AI윤리', '투자', '파트너십', '상용화' 중 1개)만 작성하십시오. region에는 언론사 국적이 아니라 뉴스 주체(기업·기관·현장) 기준으로 한국이 주체면 '국내', 해외가 주체면 '해외'를 지정하십시오. title은 '~입니다/~습니다' 종결을 피하고 간결한 명사형 헤드라인으로 작성하십시오.\n"
         "4. 요약 길이(최소 3줄~최대 5줄) 및 핵심 키워드 보존: summary는 PC 기준 최소 3줄~최대 5줄(180~520자, 최소 3문장, 모든 문장 '~습니다/~입니다' 체)로 작성하십시오. 기사에 등장하는 핵심 고유명사(기업·기관명·제품명·대상 질환명·인허가 유형·학술지명)와 핵심 수치(임상 규모·민감도/특이도·AUROC·투자액·승인 일정)를 절대 빠뜨리지 말고 구체적으로 반영하십시오. takeaway에는 과장 없이 1줄 임상·산업 시사점('~습니다/~입니다' 체)을 작성하십시오.\n"
         f"5. 최근 14일 내 이미 다룬 story_key 목록: [{active_keys_text}]. 단순 재보도는 제외하고, 인허가, 임상결과, 상용화·수가 등 실질적 신규 사실이 있을 때만 is_material_followup=true, followup_type=('인허가'|'임상결과'|'상용화·수가')로 작성하십시오.\n"
         "6. 기준에 부합하는 신규 소식이 없으면 items를 빈 배열 []로 반환하십시오.\n\n"

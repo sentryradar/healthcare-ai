@@ -111,6 +111,14 @@
       "published_date": "2026-12-02",
       "source_url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPdlU3WFFTVDd5bUltX2ZBRTZ0ZjZRLWJSMktsRUFBODZWazVqQkZISnJRRWpxaUgyOE91TTlfN2VjZFRxRFVWU1U0TGlBQWFGWjFuM1Rzek9NUG5jbHZTcTlJeWN4bno2cU0yZVIwSlNsaExxRWtENWEzbkJKeGh6TkZYd0QzWTVmVF9VaE50N1hDVU5CXzhaRXMzdlZrVW1Ic2NaSHdNMlFQejYxenpMUXVtU01rbEgxa0MxSDF6WjZHZ1lzMDM5NlJUNi1Fc05oc19RMUE4RGtEMTdTc0Z1ajRsZw?oc=5",
       "recorded_at": "2026-12-25T08:53:09.963159+00:00"
+    },
+    "20261224-KAISER-AI-ETHICS-01": {
+      "story_key": "KAISER-PERMANENTE-AI-NURSING-SAFETY-PRIVACY",
+      "domain": "의료규제",
+      "title": "카이저 퍼머넌트 간호사들, 병원 AI 도구 도입에 따른 환자 프라이버시 및 안전성 위협 우려 제기",
+      "published_date": "2026-12-24",
+      "source_url": "https://medcitynews.com/2026/12/kaiser-nurse-ai-listens-to-patient-calls-and-is-used-to-discipline-nurses/",
+      "recorded_at": "2026-12-25T15:48:19.506881+00:00"
     }
   },
   "seen_urls": {
@@ -190,6 +198,11 @@
     "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1IQVI2OW05SGxxbXh1RXlHaFEwZlA4c0pJYnpuZld1cjF2UGpVSlc4LXVMaVFIaFMteWRCOHd3aFo4TVZsbENZXzE5ckNpVmJid1JIM3dvaw?oc=5": "2026-12-25T08:53:09.963159+00:00",
     "https://news.google.com/rss/articles/CBMimgFBVV95cUxPUVh4VEhBZHBzMTh1bWJNd3NSVEZCYUFZQkx5Um16c2E4M0I1YlI0OHBWWjdfWTZHT2tYSmU3VjFHdGFyOHhyX05wNGdsclA5bmk5Z2FNa3MwT19rdFpEdU96RDktanBoMmpVallhRFE1UlhHWkZiOHlmcWtTM0lVNEFvT0o0ZE1KSUVnRjhPVWNfT21FcGwxSG1B?oc=5": "2026-12-25T08:53:09.963159+00:00",
     "https://news.google.com/rss/articles/CBMiswFBVV95cUxQNzZkRy1HR0g4cEczTWF4REFxRHB2TzNJdGhHT2JHWU1KZnZhSzdFeGc4Y2tFcWtoRXZFY3Z1UFNzX0U1ZlFnY2htblZvSnYtQVY0UXhhV1JwbVNlRldpd3MydWIxUUU1S25Nb0tDM2FCRDV0WTJhbmFid1FWMXk5YVZqMFF3eVpsY0Zxd0w3ZmgzUnlOTUFWTEFzSXZTWUltOF94Q0l3dWZzYXg5TDRiME5rcw?oc=5": "2026-12-25T08:53:09.963159+00:00",
-    "https://news.google.com/rss/articles/CBMiU0FVX3lxTE81NEk4cHRuMllMdUZfTC1rUG1FMXJILUtLQV9oLXlscEJ1N2pRbkRzTTZ2eVZ2T05meGwyWWdya0pOV2lNa25CZ1dFX0I0Q2hWdWtr?oc=5": "2026-12-25T09:34:35.577035+00:00"
+    "https://news.google.com/rss/articles/CBMiU0FVX3lxTE81NEk4cHRuMllMdUZfTC1rUG1FMXJILUtLQV9oLXlscEJ1N2pRbkRzTTZ2eVZ2T05meGwyWWdya0pOV2lNa25CZ1dFX0I0Q2hWdWtr?oc=5": "2026-12-25T09:34:35.577035+00:00",
+    "https://medcitynews.com/2026/12/kaiser-nurse-ai-listens-to-patient-calls-and-is-used-to-discipline-nurses/": "2026-12-25T15:48:19.506881+00:00",
+    "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5pc2F2UElVbllMeFh0Yll5MlE2SnNSdzB5d0xYSV9HeHFaYUZqY0Vrc1FUUnVzYzlDeTBVSmJmNkxuUzBYNFlfNTM1SlhKTkdhYlV1bFNlWDJwQQ?oc=5": "2026-12-25T15:48:19.506881+00:00",
+    "https://news.google.com/rss/articles/CBMihwFBVV95cUxPSnNuSnA1RXM2cmdnekpGQjI2ZU96UTFVUWx5QU02Y3M5bWJvSmVkVmlMQnRwYUttV3NoODFIRDdFbGR2Vl9WQ2tZbUttenZ6RUt0Ymk1SmJPUjduN3ZHOFg4dFQ3UV9obUcyRktfaHJJNFNxYlM1a0tqYkRDbEZ4TGJ4YTVPSmM?oc=5": "2026-12-25T15:48:19.506881+00:00",
+    "https://news.google.com/rss/articles/CBMiWkFVX3lxTE93ckhKYkxKSElwNUVtaFF0Ym9BeHhPV3RkNWhWVHRnRU9RR0NTVEpxTHh4RjR4Zk1LTVdjbmxzQUVJTmVfMWgzNnQ0bXE4alA5UU5Hd0dUdkNRdw?oc=5": "2026-12-25T15:48:19.506881+00:00",
+    "https://news.google.com/rss/articles/CBMiWkFVX3lxTE92Qm83QlZQb01iclRaVl9hbmNuZ1hJYi1YQ0pRRTZ6ZjM4VjFrOFlKS2JqNS0yOFYzekNkMXlfX1ZFZnpIWFlBR0ZjSHhTb1FBNlpHczVleHExdw?oc=5": "2026-12-25T15:48:19.506881+00:00"
   }
 }

@@ -103,6 +103,7 @@ jobs:
             git fetch origin main
             python scripts/merge_backfill_data.py origin/main
             python scripts/build_index.py
+            git reset --soft origin/main
 
             git add data/
             if [ -f sitemap.xml ]; then git add sitemap.xml; fi

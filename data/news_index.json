@@ -76,6 +76,21 @@
       "is_followup": false
     },
     {
+      "id": "TERRAY-SERIES-C-FUNDING",
+      "title": "Terray Therapeutics, AI 신약 개발 플랫폼 고도화 위해 1억 5,700만 달러 투자 유치",
+      "original_title": "Nvidia-backed Terray pulls in $157M series C to fuel AI drug discovery efforts",
+      "date": "2026-12-16",
+      "domain": "신약탐색",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "투자",
+      "summary": "NVIDIA의 투자를 받은 AI 신약 개발 기업 Terray Therapeutics가 시리즈 C 펀딩을 통해 1억 5,700만 달러를 확보하였습니다. 이번 투자금은 AI 기반의 소분자 화합물 탐색 플랫폼의 성능을 고도화하고 신약 파이프라인을 확장하는 데 사용될 예정입니다. Terray는 데이터 기반의 학습 모델을 통해 신약 후보물질 발굴로 이어지는 기간을 단축하고 효율성을 높이는 것을 목표로 하고 있습니다.",
+      "takeaway": "AI 신약 개발 플랫폼의 확장성과 데이터 기반 최적화 능력이 시장에서 높은 가치를 인정받고 있습니다.",
+      "source_name": "Fierce Biotech",
+      "source_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNNWtvSWpzSl9XUEZTU0xKSHptWEJOaUxWcU9ORFo0RE1NWndMVG9BekEwc21HN2k2bGpLWllJQmZvSHZ1enF6REhBMXRJNjZjQmlvdGN0VlNqYWJJOU1JRFpQUDFCMUhtdHQ4NFVwUjZneWM3QUZNeXh4bnVra0phSzdKVGpjZTduWHRpOEVuSEJEMW9BZ3NWOE51YmVrYldlZHc?oc=5",
+      "is_followup": false
+    },
+    {
       "id": "2026-12-16-FDA-GRAIL-CANCER-BLOOD-TEST-APPROVAL",
       "title": "FDA, 그레일(Grail) 혈액 기반 암 검출 검사 광범위 승인",
       "original_title": "FDA grants broad approval to Grail’s cancer detection blood test",
@@ -88,6 +103,36 @@
       "takeaway": "FDA의 광범위한 승인은 액체생검 및 AI 기반 질환 조기 예측 기술의 상용화와 제도권 편입을 가속화하는 중요한 규제 이정표입니다.",
       "source_name": "STAT",
       "source_url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPMG9TTXpTNDhyb0g5R1hBV1RqUzlzTUdTN05uTmlGS05MOF9Wc2tUSzY4cExKRW9HRUVXbjVBS2MtMHpmMTRKTFhQbXF4dFhSVE1lMG5fRkN3a3d1akt2dTIyUFI2cS1GZHdtQmtRTmlDeFB6Mm5GaUx0OF8ySUh0MzRQbWlmWm1wRWVORFNHMV85OVNjb0xtQm5PWVpIS2kw?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "INSILICO-ISM6200-OCULAR-DISEASE",
+      "title": "Insilico Medicine, 글루코코르티코이드 유발 안구 질환 대상 AI 후보물질 ISM6200 도출출",
+      "original_title": "Insilico Medicine Nominates Eye Drop Formulation of ISM6200 as Potential First-in-Class Preclinical Candidate for Glucocorticoid-Induced Ocular Diseases",
+      "date": "2026-12-15",
+      "domain": "신약탐색",
+      "region": "해외",
+      "source_type": "공식",
+      "topic": "제품출시",
+      "summary": "Insilico Medicine이 AI 기반 신약 개발 플랫폼을 활용하여 글루코코르티코이드로 인해 발생하는 안구 질환을 치료하기 위한 전임상 후보물질 ISM6200의 점안액 제형으로 도출하였습니다. 해당 물질은 First-in-Class 신약으로 개발될 가능성이 있으며, 현재 전임상 단계에서 유효성 및 안전성을 검증하고 있습니다. Insilico Medicine은 AI를 통한 표적 단백질 및 분자 구조 최적화를 통해 개발 기간을 단축하고 있습니다.",
+      "takeaway": "AI를 이용한 특수 제형의 후보물질 도출 능력이 희귀 및 부작용 기반 안구 질환으로 확장되고 있습니다.",
+      "source_name": "Insilico Medicine",
+      "source_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNYy1yWW5MZWlYZ3lyNXV3TF8tQkZVWnBQZFFKLVlmVC0wZFZvTFRwOHh3MDJWQ3ZKSDlDaHRDc2NhanpsMVI0djFrcUpQnhYSkZmX05NY0toOWx5TTZ6a3F1cDlYTHc3dHhhdXl4M3lUY0pneWFUdEZfVXllSDVNMkkzRmpmQkVKNk5NUFVuQ2QxVEdINDJRRWtZYmNZUkRwTXBhSEh5Z1pFS3lxX2FReHExaHF5NHN2MFJGbFJEYTFQTkhjMmRHbmdWMTA3WGFVWEFEbE1nUWFWMERFS3Z4V3VB?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "EPIC-CURIOSITY-AI-CHILDREN-HEALTH",
+      "title": "Epic Systems, 소아 건강 상태 예측 AI 모델 'Curiosity AI' 도입",
+      "original_title": "Curiosity AI Will Forecast Children’s Health",
+      "date": "2026-12-10",
+      "domain": "질환예측",
+      "region": "해외",
+      "source_type": "공식",
+      "topic": "제품출시",
+      "summary": "Epic Systems이 소아 환자의 건강 상태를 예측하고 모니터링하기 위한 AI 모델인 'Curiosity AI'를 공개하였습니다. 이 모델은 병원 EMR 데이터와 연동되어 아이들의 건강 지표 변화를 분석하고, 잠재적인 위험 요인을 조기에 예측하여 의료진의 빠른 대응을 가능하게 합니다. 해당 시스템은 소아 전문 의료기관의 임상 워크플로우에 최적화되어 도입될 예정입니다.",
+      "takeaway": "EMR 기반 AI 예측 모델이 성인 중심에서 소아 전문 진료 영역으로 세분화되어 적용되고 있습니다.",
+      "source_name": "Epic Systems",
+      "source_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPUElfdmE0SUh0RmdBVndfU2xwaWd1aTJVWGgwOTV1Mm1ScnVnUnNTb3NFY1pCUDJJbXZoT0I4YThsdXZkbEczSFhRcE4zWk1jNGlaUGZweHNnM1U0UDdMbHdzVFVGUEMwRDlEdU5aQ1UyeDNrQXYyZGJKajR4Z3N1Tw?oc=5",
       "is_followup": false
     },
     {

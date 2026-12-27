@@ -1,6 +1,36 @@
 {
   "items": [
     {
+      "id": "GE-HEALTHCARE-FDA-2D-MRI-AI-20261130",
+      "title": "GE HealthCare, 2D MRI AI 소프트웨어 FDA 승인 획득",
+      "original_title": "GE HealthCare receives FDA clearance for AI software for 2D MRI",
+      "date": "2026-11-30",
+      "domain": "의료영상",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "인허가",
+      "summary": "GE HealthCare가 2D MRI 영상 분석을 위한 AI 소프트웨어에 대해 미국 식품의약국(FDA)의 승인을 받았습니다. 이 소프트웨어는 MRI 검사 과정에서 영상의 품질을 높이고 분석 시간을 단축하는 것을 목적으로 개발되었습니다. 의료진이 더 정확한 진단을 내릴 수 있도록 지원하는 기술적 기반을 마련했습니다.",
+      "takeaway": "AI 기반 MRI 영상 최적화 기술의 상용화로 검사 효율성과 진단 정확도를 높이는 임상적 기대가 있습니다.",
+      "source_name": "MobiHealthNews",
+      "source_url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQak96T2VsWDZHakVrck9fcHZFeXlIVVUzVS1OeEczUW13alNiaXlQOU5EZmlyX0pyT19ndnVyNTVwd3B1TXVmNF9VajB5NS1FT29qUWFvMFp5WmpFWnRiWFdXRno3NHMxanN6UC1PRjQyblRjZy1wRi1TMEdSemJFX0s5QldDX2swMXZreVZzSkpzQ3NuV2c?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "DEEPHEALTH-FDA-CANCER-RISK-AI-20261125",
+      "title": "DeepHealth, 암 위험 예측 AI 도구 FDA 승인",
+      "original_title": "DeepHealth wins FDA clearance for AI tool that predicts cancer risk",
+      "date": "2026-11-25",
+      "domain": "질환예측",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "인허가",
+      "summary": "DeepHealth가 개발한 암 위험 예측 AI 도구가 미국 식품의약국(FDA)의 승인(Clearance)을 획득했습니다. 이 도구는 환자의 데이터를 분석하여 특정 암의 발생 가능성을 예측함으로써 조기 진단과 예방적 조치를 가능하게 합니다. 고위험군 환자를 조기에 식별하는 임상적 유용성을 입증하였습니다.",
+      "takeaway": "AI를 통한 암 조기 예측 모델의 FDA 승인으로 정밀 의료 및 예방적 스크리닝 체계의 고도화가 기대됩니다.",
+      "source_name": "MobiHealthNews",
+      "source_url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPOUItajNXSTdFb05yVkJaWjBzc1pFbURJNlYxZUQ3WkNNX2hmdWQtampVQTJEemtVN3duRV9IdmR1S2lmckJ4dm1rZjJJakd0a0R2V0JUT1hPOXVzMkxYR3BpZzFQMDdldzNYZ1Q3eDN5SlYwWkViRGNlVGpUekMyUjQ1UmFITXNkMUU2NVpuNEc4d1ZHc1FMZURB?oc=5",
+      "is_followup": false
+    },
+    {
       "id": "20261125-ITEYES-CNUHH-AI-AGENT",
       "title": "아이티아이즈, 화순전남대병원에 맞춤형 의료 AI 에이전트 공급",
       "original_title": "",
@@ -13,6 +43,36 @@
       "takeaway": "국내 대학병원을 중심으로 맞춤형 의료 AI 에이전트 솔루션의 현장 도입이 점진적으로 확대되는 추세입니다.",
       "source_name": "전자신문",
       "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9ZQXc5SHV4UjNCWXJFMXZPUW1BNmFabVZFOUxKQlJQLVV1ZUF2ZzRGb05jNEM0d3F2TU5kZ1d1bmVXbkZWZnhZajBIdDVOQQ?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "LEASH-BIOSCIENCES-FUNDING-AI-DRUG-DISCOVERY-20261124",
+      "title": "Leash Biosciences, AI 신약 개발 플랫폼 구축을 위해 1,100만 달러 투자 유치",
+      "original_title": "Leash Biosciences raises $11M to train AI for drug discovery",
+      "date": "2026-11-24",
+      "domain": "신약탐색",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "투자",
+      "summary": "Leash Biosciences가 AI 기반 신약 탐색 및 개발을 위한 모델 학습에 1,100만 달러의 투자금을 유치했습니다. 확보된 자금은 AI 알고리즘의 고도화와 데이터셋 구축을 통해 효율적인 신약 후보 물질 도출로 이어질 것입니다. 인실리코(In-silico) 방식의 신약 탐색 효율을 높이는 데 집중할 계획입니다.",
+      "takeaway": "AI 신약 탐색 분야의 초기 투자 확대로 후보 물질 발굴 기간 단축 및 비용 절감을 통한 신약 개발 프로세스의 효율화가 가속화될 전망입니다.",
+      "source_name": "MobiHealthNews",
+      "source_url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPZTYyWnk4eG5fYk9KOThibEdOeVJjdHBaVlRudUlWS3dZN2J4Y2h2NmtoQzJuMm16OFFRWnlDbjhPOENfQVRiR29GVXVmN0x2NGRLUmpScERUTlFHT1o1eEZ2WFQwYlQtQW00N0dSdFNjaVlWM2kvS3dZN2J4Y2h2NmtoQzJuMm16OFFRWnlDbjhPOENfQVRiR29GVXVmN0x2NGRLUmpScERUTlFHT1o1eEZ2WFQwYlQtQW00N0dSdFNjaVlWM2tvNUxHQXA4YWdodElvaTZqZWktcUxQczFzWjk1QQ?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "2026-11-19-ISOMORPHIC-LABS-MSD",
+      "title": "Isomorphic Labs, MSD와 AI 신약탐색 전략적 연구 협력 체결",
+      "original_title": "",
+      "date": "2026-11-19",
+      "domain": "신약탐색",
+      "region": "해외",
+      "source_type": "공식",
+      "topic": "파트너십",
+      "summary": "AI 신약개발 기업 Isomorphic Labs가 글로벌 제약사 MSD와 전략적 연구 협력을 체결했습니다. 이번 협력은 Isomorphic Labs의 인공지능 기반 신약 설계 역량과 MSD의 제약 연구개발 역량을 결합하기 위한 파트너십입니다. 양사는 공식 발표를 통해 구체적인 계약 규모나 대상 적응증 등 세부 조건은 공개하지 않았습니다. 이번 발표는 드라이랩 AI 신약탐색 플랫폼과 글로벌 대형 제약사 간의 협업이 이어지고 있음을 보여줍니다.",
+      "takeaway": "글로벌 빅파마가 AI 신약개발 전문 기업과의 전략적 연구 협력을 통해 신약탐색 파이프라인을 다각화하고 있습니다.",
+      "source_name": "Isomorphic Labs",
+      "source_url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOcjFVZVZhTFpicW1ualQwZGpkT1pfVWY1OWdZRlJ3NWxqd2JKVHY2eVBYX05tTUs3T1RTd05lT0NPNk9DSmNjRUZwVXA5WFhLSUhPTUlTbzg5ZTJYMkhMV084dHVUekFKci1MSFVwdDM5TlAxQ2xBR05JRkZXYmJ6NlRRUVAwZF9rYmZzYjM1b2t4NTZIZE5VUzZPRUZNaHNjV1I0?oc=5",
       "is_followup": false
     },
     {
@@ -43,6 +103,51 @@
       "takeaway": "AI 기반 신약탐색 기업에 대한 초대형 자본 투입이 이어지면서 연구개발 경쟁이 한층 심화되고 있습니다.",
       "source_name": "Bloomberg",
       "source_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQeXZEU2ZzeHFQMGRPZkRpOEVaZnhIOThLQ0xrSEZ3c1RJcFZGQW9HRlpTVEdHSU5WWVZhbTRGTlZWclAwUk1oMzdUa1dGcnZLQmhiY1VTRHU0bTBHWDhwdEs5LVVtNjVyc1JMMzI1RzlVWWt5WG9NLThWY2o0YVhOTnNTM3kzYzZYaTNsRGVCWDFTT0FYZ1RFWWhnR3RwTk5aNE5Bd2x1dTZfTTF1YXpMNGlEeUg?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "2026-11-10-OURA-COUNSEL-HEALTH",
+      "title": "Oura, 의료 AI 챗봇 스타트업 Counsel Health 인수 추진",
+      "original_title": "Oura is acquiring medical AI chatbot startup Counsel Health",
+      "date": "2026-11-10",
+      "domain": "질환예측",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "투자",
+      "summary": "웨어러블 헬스케어 기업 Oura가 의료 AI 챗봇 스타트업 Counsel Health를 인수한다고 The Verge가 보도했습니다. Counsel Health는 의료 분야에 특화된 AI 챗봇 기술을 개발하는 스타트업입니다. 보도에 따르면 이번 인수는 Oura의 하드웨어 생태계에 의료 AI 기반 상담 및 건강 관리 기능을 결합하려는 행보로 파악됩니다. 구체적인 인수 금액과 서비스 통합 일정은 해당 기사 요약에서 확인되지 않았습니다.",
+      "takeaway": "생체신호 측정 웨어러블 기업이 의료 특화 AI 기술을 내재화하며 디지털 헬스케어 서비스 경쟁력을 강화하고 있습니다.",
+      "source_name": "The Verge",
+      "source_url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9RSHpxaUdyc1l5Yl9UNjhqRW13MlhtVW5YVXFmcXQxSk5FaTRWUHJBMVRDTUROaHJQMG1wNXBjNXZzSHVOVElmQlpjdHduWHVxSy1UQ01WbzZhS2M0OUtNSUlwdHUwb09VYlRKNVgzdWVxa2tmRHpaTUxfWEs?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "20261106-INSILICO-LONGEVITY-OPENSOURCE",
+      "title": "Insilico Medicine, 24시간 개인 장수·건강 상태 예측 AI 모델 오픈소스 공개",
+      "original_title": "",
+      "date": "2026-11-06",
+      "domain": "질환예측",
+      "region": "해외",
+      "source_type": "공식",
+      "topic": "파운데이션",
+      "summary": "Insilico Medicine이 2026년 11월 6일 공식 발표를 통해 24시간 개인 장수 초지능(Personal Longevity Superintelligence) 기술을 오픈소스로 공개했습니다. 해당 모델은 개인이 수집하는 정량화된 자기 데이터(Quantified-Self Data)를 예측 가능한 건강 상태 지표로 전환하고 노화 연구에 활용할 수 있도록 설계되었습니다. 이번 공개는 연속적인 생체·생활 데이터 기반의 건강 상태 예측 연구 접근성을 높이기 위한 행보로 파악됩니다.",
+      "takeaway": "개인 맞춤형 정량 데이터의 건강 상태 예측 AI 오픈소스화는 향후 디지털 헬스케어 및 노화 연구 분야의 알고리즘 검증과 생태계 확장에 기여할 수 있습니다.",
+      "source_name": "Insilico Medicine",
+      "source_url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPN0cwREwzT1VxSFVOUUZSb0FveGxKS3VHMlRiQWoyLW5sTGxMTUVpQkNqUF85RVlPSjBCbG9BT3JOUUtGX3pkU0FUV1RhZjNMRjZYSjhFR3poeDEyU0ItdG0yNC03M3BqbUw0bzZyckZtYzc1TDRPRTloT0FtMkVLS1J1RmVwNG9EeTRocGxMSHNTUUFDRjBubnB3UUUtbTVjNFZRY0k0aWRMMEdsTzJYRUZBaV92T0duQUIxd1ZsUEZoRm5rQkRwSlFGQlF0U1RwNGp5bWF5T1lBQnNOMUlDSmNMcw?oc=5",
+      "is_followup": false
+    },
+    {
+      "id": "20261104-NEUROTRONICS-FDA-SLEEP-AI",
+      "title": "Neurotronics, AI 수면 분석 소프트웨어 FDA 승인 획득",
+      "original_title": "Neurotronics receives FDA clearance for AI sleep analysis software",
+      "date": "2026-11-04",
+      "domain": "의료규제",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "인허가",
+      "summary": "MobiHealthNews에 따르면 Neurotronics가 자사의 AI 수면 분석 소프트웨어에 대해 미국 식품의약국(FDA) 승인을 획득했습니다. 관련 소식은 2026년 11월 4일 보도되었습니다. 이번 인허가는 수면 데이터 분석 영역에서 AI 기반 의료 소프트웨어의 규제 통과 사례로, 임상 현장 도입을 위한 공식 절차를 거쳤음을 의미합니다.",
+      "takeaway": "AI 수면 분석 소프트웨어의 FDA 승인은 생체신호 기반 진단 보조 도구의 의료 현장 진입과 규제 표준화가 지속되고 있음을 시사합니다.",
+      "source_name": "MobiHealthNews",
+      "source_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOb3otcktkNy1wQzB3S25HeWMyTTdZNG5oaE9ENHhWWDctcENzbHhtMW1JR0ZBQzA3ZnB5NjE3UzNFMHN2aWtoQVp6STJlRG1RLTdEcTdpU2NDTlo2RlFKTWZCNmxFX0dIM0VBRDhKdE5aWFJSMkZFSlFLSDIybUZNQ2UzanI0amxiQUZzc3hoUFd4ajQ2M2QtcmRwVDJaWjg?oc=5",
       "is_followup": false
     }
   ]

@@ -1,6 +1,21 @@
 {
   "items": [
     {
+      "id": "20261228-001",
+      "title": "루닛, 2,800만 명 대상 이집트 국가 유방암 검진사업 수주",
+      "original_title": "",
+      "date": "2026-12-28",
+      "domain": "의료영상",
+      "region": "국내",
+      "source_type": "뉴스",
+      "topic": "상용화",
+      "summary": "국내 의료 AI 기업 루닛이 2,800만 명을 대상으로 진행되는 이집트 국가 유방암 검진사업을 수주했습니다. 이는 대규모 국가 단위 암 검진 프로그램에 의료 AI 솔루션이 공급되는 사례입니다. 이번 수주를 통해 루닛은 중동 및 아프리카 지역의 공공 의료 인프라 시장으로 사업 영역을 확장하게 되었습니다.",
+      "takeaway": "대규모 국가 단위 암 검진사업 수주는 국내 의료 AI 기업의 해외 공공 시장 레퍼런스 확보와 상용화 확대 측면에서 의미가 있습니다.",
+      "source_name": "전자신문",
+      "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBVVmMxT1duN3B1YzNRNGtpRFZoRkRUWDlUMVRfQ3ZlS004U184bEttdnhOZDhrUWVac3hXWjZsb0M0YlJ2NzZvZ1FtcTZDZw?oc=5",
+      "is_followup": false
+    },
+    {
       "id": "20261224-KAISER-AI-ETHICS-01",
       "title": "카이저 퍼머넌트 간호사들, 병원 AI 도구 도입에 따른 환자 프라이버시 및 안전성 위협 우려 제기",
       "original_title": "Kaiser Nurses: AI Use is Jeopardizing Patient Privacy and Safety",

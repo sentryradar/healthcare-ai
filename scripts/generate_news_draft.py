@@ -823,7 +823,6 @@ def collect_candidates(
             ("STAT News", "https://www.statnews.com/feed/"),
             ("Fierce Healthcare", "https://www.fiercehealthcare.com/rss/xml"),
             ("Endpoints News", "https://endpts.com/feed/"),
-            ("MedCity News", "https://medcitynews.com/feed/"),
             ("BBC Health", "https://feeds.bbci.co.uk/news/health/rss.xml"),
             ("CNBC Health", "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000108"),
         ])
@@ -909,7 +908,9 @@ def build_triage_prompt(active_story_keys: list[str], candidates: list[dict[str,
         "AI 의료영상 판독·디지털 병리(CT·MRI·X-ray·내시경), 디지털 치료제(DTx)·모바일 처방형 소프트웨어, "
         "병원 EMR·임상 문서 자동화(Epic Systems·Oracle Health·Dragon Copilot·athenahealth·MEDITECH·Veeva 등)·임상시험 환자 매칭 등 임상운영 AI, 인실리코(In-silico) 분자 설계·타깃 발굴 등 드라이랩 기반 AI 신약탐색, "
         "FDA·식약처(MFDS)·CE·EMA의 AI 의료기기 인허가·보험수가·의료 데이터 규제 및 의료 AI 윤리(알고리즘 편향·환자 프라이버시·임상 안전성·환각 통제·HIPAA·EU AI Act·WHO 거버넌스)\n"
-        "- 단독 공식 발표나 단일 매체 기사라도 위 기준에 부합하는 실질적 뉴스라면 반드시 선택하십시오. 화제성(중복 보도 수)은 선택 기준이 아닙니다.\n\n"
+        "- 단독 공식 발표나 단일 매체 기사라도 위 기준에 부합하는 실질적 뉴스라면 반드시 선택하십시오. 화제성(중복 보도 수)은 선택 기준이 아닙니다.\n"
+        "- [공식 승인·출시 및 리콜·보안 사고 보호] source_tier가 'tier1_official'인 공식 발표(FDA·식약처·EMA 인허가, 신규 의료 AI 제품·임상 결과)는 기존 유사 기사와 대상 제품·적응증이 다르면 별도 신규 사건으로 반드시 선택하십시오. "
+        "또한 FDA 경고·리콜, 의료 데이터 침해·해킹·보안 사고, 환자 프라이버시 위반 조사 기사도 반드시 포함하십시오.\n\n"
         "[2. 제외 기준 (Exclude)]\n"
         "- AI·알고리즘·소프트웨어와 무관한 순수 웨트랩(wet-lab) 기초 생물학·세포실험·전통 제약사 신약 영업·일반 병원 홍보 기사\n"
         "- 순수 범용 LLM·챗봇·코딩 도구 기사 (프론티어 AI 섹터 관할)\n"
@@ -1225,6 +1226,11 @@ def main(argv: list[str] | None = None) -> int:
         end_date=end_date,
         ignore_seen_cache=ignore_seen_cache,
     )
+    candidate_source_by_url = {
+        str(cand.get("url", "")).strip(): str(cand.get("source_name", "")).strip()
+        for cand in rss_candidates
+        if cand.get("url") and cand.get("source_name")
+    }
     if not rss_candidates:
         print("No new Healthcare AI candidates detected; skipping Gemini call.", flush=True)
         return 0
@@ -1371,7 +1377,10 @@ def main(argv: list[str] | None = None) -> int:
             "id": item.item_id, "title": display_title, "original_title": strip_publisher_suffix(item.original_title, item.source_name, item.source_url),
             "date": item.published_date, "domain": item.domain, "region": item.region, "source_type": item.source_type,
             "topic": clean_topic, "summary": item.summary, "takeaway": item.takeaway,
-            "source_name": normalize_publisher_name(item.source_name, item.source_url),
+            "source_name": normalize_publisher_name(
+                candidate_source_by_url.get(item.source_url, item.source_name),
+                item.source_url,
+            ),
             "source_url": item.source_url, "is_followup": is_followup,
         })
         existing_ids.add(item.item_id)

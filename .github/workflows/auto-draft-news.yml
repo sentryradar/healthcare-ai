@@ -1,8 +1,6 @@
 name: Auto Draft Healthcare AI News
 
 on:
-  schedule:
-    - cron: "47 * * * *"
   workflow_dispatch:
     inputs:
       lookback_days:

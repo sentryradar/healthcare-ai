@@ -487,7 +487,7 @@ HEALTHCARE_AI_KEYWORDS: tuple[str, ...] = (
     "google health", "medgemma", "amie", "bionemo", "네이버 헬스케어", "naver healthcare",
     "씨어스", "씨어스테크놀로지", "seers", "에이아이트릭스", "aitrics", "스카이랩스", "sky labs",
     "제이엘케이", "jlk", "코어라인소프트", "딥노이드", "웰트", "에임메드", "스탠다임", "신테카바이오",
-    "카카오헬스케어", "디지털치료제", "디지털 치료제", "digital therapeutic", "dtx",
+    "카카오헬스케어", "디지털치료제", "디지털 치료제", "디지털치료기기", "digital therapeutics", "digital therapeutic", "dtx",
     "의료영상", "radiology ai", "pathology ai", "디지털 병리", "질환예측", "질환 예측",
     "disease prediction", "drug discovery", "in silico", "신약탐색", "ai 신약", "인실리코",
     "alphafold", "isomorphic", "tempus", "eko health", "heartflow", "recursion", "insilico",
@@ -790,14 +790,14 @@ def collect_candidates(
         ("Google News Clinical Scribe/Ops", "(\"ambient scribe\" OR Abridge OR \"Hippocratic AI\" OR Nabla OR \"Ambience Healthcare\" OR Commure)", 7),
         ("Google News Medical Imaging", "(\"radiology AI\" OR \"pathology AI\" OR Aidoc OR \"Viz.ai\" OR PathAI OR \"Qure.ai\")", 3),
         ("Google News Disease Prediction", "(\"medical AI\" OR \"healthcare AI\" OR \"disease prediction\" OR \"Google Health\" OR MedGemma OR HeartFlow)", 3),
-        ("Google News Digital Therapeutics", "(\"digital therapeutic\" OR \"Big Health\" OR \"Click Therapeutics\" OR \"Omada Health\" OR \"Eko Health\" OR ConcertAI)", 7),
+        ("Google News Digital Therapeutics", "(\"digital therapeutics\" OR \"digital therapeutic\" OR \"DTx\" OR \"prescription digital\" OR \"Big Health\" OR \"Click Therapeutics\")", 7),
         ("Google News AI Drug Discovery A", "(\"AI drug discovery\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR BioNeMo)", 7),
         ("Google News AI Drug Discovery B", "(\"in silico\" drug OR Tempus OR Schrödinger OR \"Generate:Biomedicines\" OR Xaira OR \"Chai Discovery\")", 7),
         ("Google News Regulation & AI Ethics", "(FDA OR EMA OR HIPAA) (\"medical AI\" OR \"clinical AI\" OR \"AI ethics\" OR \"algorithmic bias\" OR \"510(k)\")", 7),
     )
     kr_query_specs: tuple[tuple[str, str], ...] = (
         ("Google News KR Healthcare A", f"(씨어스 OR 씨어스테크놀로지 OR 에이아이트릭스 OR 스카이랩스 OR 루닛 OR 뷰노) {kr_sites}"),
-        ("Google News KR Healthcare B", f"(제이엘케이 OR 코어라인소프트 OR 딥노이드 OR 카카오헬스케어 OR \"네이버 헬스케어\" OR \"식약처 AI\") {kr_sites}"),
+        ("Google News KR Healthcare B", f"(제이엘케이 OR 코어라인소프트 OR 딥노이드 OR 카카오헬스케어 OR \"네이버 헬스케어\" OR \"식약처 AI\" OR 디지털치료제 OR 디지털치료기기 OR 웰트 OR 에임메드) {kr_sites}"),
     )
     if is_range_mode:
         windows = (
@@ -1044,6 +1044,15 @@ def is_model_unavailable_error(exc: Exception) -> bool:
     return any(m in msg for m in ("404", "not found", "not_found", "unsupported model", "invalid model", "does not exist", "is not supported"))
 
 
+def is_bad_request_error(exc: Exception) -> bool:
+    """Detect HTTP 400 / invalid_request client errors so fallback chain and batch-skip can recover."""
+    text = f"{type(exc).__name__} {exc}".lower()
+    return any(
+        m in text
+        for m in ("400", "invalid_request", "invalid argument", "badrequesterror", "createinteractionclienterror")
+    )
+
+
 @contextmanager
 def _wall_clock_timeout(seconds: int) -> Iterator[None]:
     if not hasattr(signal, "SIGALRM"):
@@ -1137,6 +1146,9 @@ def call_gemini_with_retry_and_fallback(
                     time.sleep(10.0 * attempt + random.uniform(0.0, 2.0))
                     continue
                 if is_retryable_api_error(exc):
+                    break
+                if is_bad_request_error(exc):
+                    print(f"[Fallback] {model_name} rejected request with 400 ({err_snippet}); switching model.", flush=True)
                     break
                 raise
     if saw_quota_error:
@@ -1326,7 +1338,7 @@ def main(argv: list[str] | None = None) -> int:
                 succeeded_urls.update(chunk_urls)
                 consecutive_failures = 0
             except Exception as exc:
-                if not (isinstance(exc, QuotaExhaustedError) or is_retryable_api_error(exc)):
+                if not (isinstance(exc, QuotaExhaustedError) or is_retryable_api_error(exc) or is_bad_request_error(exc)):
                     raise
                 failed_batches += 1
                 consecutive_failures += 1

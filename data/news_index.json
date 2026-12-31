@@ -1,6 +1,21 @@
 {
   "items": [
     {
+      "id": "20261231-001",
+      "title": "UChicago Medicine, Abridge AI 의료 기록 도구 사용 관련 피소",
+      "original_title": "UChicago Medicine sued over use of Abridge AI scribe",
+      "date": "2026-12-31",
+      "domain": "의료규제",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "데이터규제",
+      "summary": "미국 UChicago Medicine이 AI 의료 기록 보조 도구인 Abridge AI scribe의 사용과 관련해 소송을 당한 것으로 보도되었습니다. 이번 사안은 병원 현장에 도입된 AI 임상 문서화 도구의 운영 및 데이터 규제 준수 여부와 맞물려 주목을 받고 있습니다. 현재 구체적인 소송 세부 내용과 향후 법적 판단은 추가 확인이 필요한 단계입니다.",
+      "takeaway": "의료 현장의 AI 문서화 도구 도입이 확산됨에 따라 데이터 규제 준수 및 법적 리스크 관리 체계 점검이 중요해지고 있습니다.",
+      "source_name": "MobiHealthNews",
+      "source_url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxONC03bmROTzZrd3NTalZUT0NjR0JnalpCazhCcEJWYzR3bEtDUVVCUXpMOTZ3ajdkWTl4TFg1MEJYVTlpM1liSTFaWVlDUmpCSzJici1hQ25UYmJWRlFmcVdCN0lUZ2lqZzVHenlqc3RtUmczeTdoaFhDb1kyc1BLZHlqTF9HeVNRWjRQTFJR?oc=5",
+      "is_followup": false
+    },
+    {
       "id": "20261230-IMVARIA-01",
       "title": "IMVARIA, 폐결절 검출 도구 FDA 승인 획득",
       "original_title": "IMVARIA gains FDA clearance for lung nodule detection tool",

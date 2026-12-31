@@ -173,6 +173,8 @@ TIER3_MEDIA_DOMAINS: tuple[str, ...] = (
     "mobihealthnews.com",
     "biospectator.com",
     "docdocdoc.co.kr",
+    "medicaltimes.com",
+    "medigatenews.com",
     "theguardian.com",
     "theinformation.com",
     "techcrunch.com",
@@ -245,6 +247,7 @@ TIER3_MEDIA_MARKERS: tuple[str, ...] = (
     "stat news", "statnews", "fierce healthcare", "fierce biotech", "endpoints news",
     "nature", "nejm", "lancet", "jama", "bmj", "medcity news", "mobihealthnews",
     "바이오스펙테이터", "biospectator", "청년의사", "docdocdoc",
+    "메디칼타임즈", "medicaltimes", "메디게이트뉴스", "medi:gate", "medigatenews",
     "the information", "techcrunch", "the verge", "wired", "mit technology review",
     "ars technica", "cnbc", "the guardian", "nhk", "le monde", "36kr", "机器之心",
     "jiqizhixin", "量子位", "qbitai", "zdnet", "전자신문", "etnews",
@@ -487,6 +490,7 @@ HEALTHCARE_AI_KEYWORDS: tuple[str, ...] = (
     "google health", "medgemma", "amie", "bionemo", "네이버 헬스케어", "naver healthcare",
     "씨어스", "씨어스테크놀로지", "seers", "에이아이트릭스", "aitrics", "스카이랩스", "sky labs",
     "제이엘케이", "jlk", "코어라인소프트", "딥노이드", "웰트", "에임메드", "스탠다임", "신테카바이오",
+    "이모코그", "코그테라", "비욘드메디슨", "prescription digital",
     "카카오헬스케어", "디지털치료제", "디지털 치료제", "디지털치료기기", "digital therapeutics", "digital therapeutic", "dtx",
     "의료영상", "radiology ai", "pathology ai", "디지털 병리", "질환예측", "질환 예측",
     "disease prediction", "drug discovery", "in silico", "신약탐색", "ai 신약", "인실리코",
@@ -791,7 +795,7 @@ def collect_candidates(
         ("Google News Clinical Scribe/Ops", "(\"ambient scribe\" OR Abridge OR \"Hippocratic AI\" OR Nabla OR \"Ambience Healthcare\" OR Commure)", 7),
         ("Google News Medical Imaging", "(\"radiology AI\" OR \"pathology AI\" OR Aidoc OR \"Viz.ai\" OR PathAI OR \"Qure.ai\")", 3),
         ("Google News Disease Prediction", "(\"medical AI\" OR \"healthcare AI\" OR \"disease prediction\" OR \"Google Health\" OR MedGemma OR HeartFlow)", 3),
-        ("Google News Digital Therapeutics", "(\"digital therapeutics\" OR \"digital therapeutic\" OR \"DTx\" OR \"prescription digital\" OR \"Big Health\" OR \"Click Therapeutics\")", 7),
+        ("Google News Digital Therapeutics", "(\"digital therapeutics\" OR \"digital therapeutic\" OR \"prescription digital\" OR \"Big Health\" OR \"Click Therapeutics\")", 7),
         ("Google News AI Drug Discovery A", "(\"AI drug discovery\" OR \"Isomorphic Labs\" OR AlphaFold OR Recursion OR \"Insilico Medicine\" OR BioNeMo)", 7),
         ("Google News AI Drug Discovery B", "(\"in silico\" drug OR Tempus OR Schrödinger OR \"Generate:Biomedicines\" OR Xaira OR \"Chai Discovery\")", 7),
         ("Google News Regulation & AI Ethics", "(FDA OR EMA OR HIPAA) (\"medical AI\" OR \"clinical AI\" OR \"AI ethics\" OR \"algorithmic bias\" OR \"510(k)\")", 7),
@@ -813,7 +817,7 @@ def collect_candidates(
                 "디지털치료제": [
                     (
                         "Google News DTx EN A",
-                        '("digital therapeutics" OR "digital therapeutic" OR "DTx" OR "prescription digital therapeutics")',
+                        '("digital therapeutics" OR "digital therapeutic" OR "prescription digital therapeutics")',
                     ),
                     (
                         "Google News DTx EN B",
@@ -845,8 +849,12 @@ def collect_candidates(
             kr_by_domain: dict[str, list[tuple[str, str]]] = {
                 "디지털치료제": [
                     (
-                        "Google News DTx KR",
-                        f'(디지털치료제 OR "디지털 치료제" OR 디지털치료기기 OR 웰트 OR 에임메드 OR 뉴냅스 OR 하이 OR 쉐어앤서비스) {kr_sites}',
+                        "Google News DTx KR A",
+                        '(디지털치료제 OR "디지털 치료제" OR 디지털치료기기)',
+                    ),
+                    (
+                        "Google News DTx KR B",
+                        '(웰트 OR 에임메드 OR 뉴냅스 OR 이모코그 OR 비욘드메디슨) (디지털치료제 OR 디지털치료기기 OR 식약처 OR 임상 OR 처방)',
                     ),
                 ],
             }

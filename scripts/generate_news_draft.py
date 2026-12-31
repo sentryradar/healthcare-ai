@@ -782,6 +782,7 @@ def collect_candidates(
     start_date: str = "",
     end_date: str = "",
     ignore_seen_cache: bool = False,
+    domain_filters: tuple[str, ...] = (),
 ) -> list[dict[str, str]]:
     is_range_mode = bool((start_date and end_date) or target_month)
     kr_sites = "(site:www.yna.co.kr OR site:zdnet.co.kr OR site:etnews.com OR site:hankyung.com OR site:mk.co.kr OR site:biospectator.com OR site:docdocdoc.co.kr)"
@@ -806,12 +807,71 @@ def collect_candidates(
             else _month_5day_windows(target_month)
         )
         feeds = []
-        for w_start, w_end in windows:
-            tag = f"{w_start[5:]}~{w_end[5:]}"
-            for label, query, _days in en_query_specs:
-                feeds.append((f"{label} Backfill ({tag})", _gn_url(f"{query} after:{w_start} before:{w_end}")))
-            for label, query in kr_query_specs:
-                feeds.append((f"{label} Backfill ({tag})", _gn_url(f"{query} after:{w_start} before:{w_end}", "hl=ko&gl=KR&ceid=KR:ko")))
+        if domain_filters:
+            filter_set = {d.strip() for d in domain_filters if d.strip()}
+            en_by_domain: dict[str, list[tuple[str, str]]] = {
+                "디지털치료제": [
+                    (
+                        "Google News DTx EN A",
+                        '("digital therapeutics" OR "digital therapeutic" OR "DTx" OR "prescription digital therapeutics")',
+                    ),
+                    (
+                        "Google News DTx EN B",
+                        '("Big Health" OR "Click Therapeutics" OR "Akili" OR "Pear Therapeutics" OR "Better Therapeutics" OR "Freespira" OR "Mahana")',
+                    ),
+                    (
+                        "Google News DTx EN C",
+                        '(FDA OR reimbursement OR clinical) ("digital therapeutic" OR "digital therapeutics" OR "prescription digital")',
+                    ),
+                ],
+                "임상운영": [
+                    (label, query)
+                    for label, query, _d in en_query_specs
+                    if "EMR" in label or "Clinical" in label
+                ],
+                "의료영상": [
+                    (label, query) for label, query, _d in en_query_specs if "Imaging" in label
+                ],
+                "질환예측": [
+                    (label, query) for label, query, _d in en_query_specs if "Prediction" in label
+                ],
+                "신약탐색": [
+                    (label, query) for label, query, _d in en_query_specs if "Drug Discovery" in label
+                ],
+                "의료규제": [
+                    (label, query) for label, query, _d in en_query_specs if "Regulation" in label
+                ],
+            }
+            kr_by_domain: dict[str, list[tuple[str, str]]] = {
+                "디지털치료제": [
+                    (
+                        "Google News DTx KR",
+                        f'(디지털치료제 OR "디지털 치료제" OR 디지털치료기기 OR 웰트 OR 에임메드 OR 뉴냅스 OR 하이 OR 쉐어앤서비스) {kr_sites}',
+                    ),
+                ],
+            }
+            target_en_specs: list[tuple[str, str]] = []
+            target_kr_specs: list[tuple[str, str]] = []
+            for dom in domain_filters:
+                if dom not in filter_set:
+                    continue
+                target_en_specs.extend(
+                    en_by_domain.get(dom, [(label, q) for label, q, _d in en_query_specs])
+                )
+                target_kr_specs.extend(kr_by_domain.get(dom, []))
+            for w_start, w_end in windows:
+                tag = f"{w_start[5:]}~{w_end[5:]}"
+                for label, query in target_en_specs:
+                    feeds.append((f"{label} Backfill ({tag})", _gn_url(f"{query} after:{w_start} before:{w_end}")))
+                for label, query in target_kr_specs:
+                    feeds.append((f"{label} Backfill ({tag})", _gn_url(f"{query} after:{w_start} before:{w_end}", "hl=ko&gl=KR&ceid=KR:ko")))
+        else:
+            for w_start, w_end in windows:
+                tag = f"{w_start[5:]}~{w_end[5:]}"
+                for label, query, _days in en_query_specs:
+                    feeds.append((f"{label} Backfill ({tag})", _gn_url(f"{query} after:{w_start} before:{w_end}")))
+                for label, query in kr_query_specs:
+                    feeds.append((f"{label} Backfill ({tag})", _gn_url(f"{query} after:{w_start} before:{w_end}", "hl=ko&gl=KR&ceid=KR:ko")))
     else:
         feeds = []
         for label, query, min_days in en_query_specs:
@@ -887,7 +947,11 @@ def collect_candidates(
     return candidates
 
 
-def build_triage_prompt(active_story_keys: list[str], candidates: list[dict[str, str]]) -> str:
+def build_triage_prompt(
+    active_story_keys: list[str],
+    candidates: list[dict[str, str]],
+    domain_filters: tuple[str, ...] = (),
+) -> str:
     compact_candidates = [
         {
             "idx": idx,
@@ -899,11 +963,17 @@ def build_triage_prompt(active_story_keys: list[str], candidates: list[dict[str,
         }
         for idx, item in enumerate(candidates)
     ]
+    filter_line = (
+        f"- [도메인 필터 제한] 이번 실행은 반드시 다음 도메인 관련 발표만 선택하십시오: {', '.join(domain_filters)}\n"
+        if domain_filters
+        else ""
+    )
     return (
         '아래 RSS/Atom 신규 후보 목록에서 드라이랩 기반 헬스케어 AI 카드 브리핑으로 작성할 가치가 있는 후보의 idx만 선별하여 '
         '{"selected_indices": [...]} 형식으로 반환하십시오.\n\n'
         "[1. 포함 기준 (Include)]\n"
-        "- 대상 도메인 (6개): 질환예측, 의료영상, 디지털치료제, 임상운영, 신약탐색, 의료규제\n"
+        + filter_line
+        + "- 대상 도메인 (6개): 질환예측, 의료영상, 디지털치료제, 임상운영, 신약탐색, 의료규제\n"
         "- 주제: AI 기반 질환 조기 예측·위험도 분류·생체신호(ECG·PPG·웨어러블) 분석, "
         "AI 의료영상 판독·디지털 병리(CT·MRI·X-ray·내시경), 디지털 치료제(DTx)·모바일 처방형 소프트웨어, "
         "병원 EMR·임상 문서 자동화(Epic Systems·Oracle Health·Dragon Copilot·athenahealth·MEDITECH·Veeva 등)·임상시험 환자 매칭 등 임상운영 AI, 인실리코(In-silico) 분자 설계·타깃 발굴 등 드라이랩 기반 AI 신약탐색, "
@@ -965,6 +1035,7 @@ def build_prompt(
     target_month: str = "",
     start_date: str = "",
     end_date: str = "",
+    domain_filters: tuple[str, ...] = (),
 ) -> str:
     today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     if start_date and end_date:
@@ -983,11 +1054,17 @@ def build_prompt(
     else:
         cutoff_date = (datetime.now(timezone.utc) - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
         period_line = f"오늘 날짜(UTC): {today_utc}. 탐색 대상 기간: {cutoff_date} ~ {today_utc}.\n\n"
+    filter_line = (
+        f"- [도메인 필터 제한] 이번 실행에서는 domain 필드가 {', '.join(domain_filters)}에 해당하는 카드만 생성하십시오.\n"
+        if domain_filters
+        else ""
+    )
     active_keys_text = ", ".join(active_story_keys) if active_story_keys else "없음"
     return (
         period_line
         + "포함 범위 (오직 아래 드라이랩 기반 헬스케어 AI 도메인 6개에 해당하는 뉴스만 수집):\n"
-        "- domain 필드 허용값 (6개 중 정확히 1개 선택): 질환예측, 의료영상, 디지털치료제, 임상운영, 신약탐색, 의료규제\n"
+        + filter_line
+        + "- domain 필드 허용값 (6개 중 정확히 1개 선택): 질환예측, 의료영상, 디지털치료제, 임상운영, 신약탐색, 의료규제\n"
         "- 대상 주제: AI 질환 조기 예측·생체신호 분석, AI 의료영상·디지털 병리 판독, 디지털 치료제(DTx), 병원 EMR(Epic·Oracle Health·Dragon Copilot 등)·임상시험 운영 AI, 인실리코(In-silico) 드라이랩 AI 신약탐색, FDA·식약처·EMA·CE AI 의료기기 인허가·보험수가·의료 데이터 규제 및 AI 윤리(알고리즘 편향·환자 프라이버시·임상 안전성·환각 통제·HIPAA·EU AI Act·WHO 거버넌스)\n\n"
         "엄격한 제외 범위 (하나라도 해당하면 절대 포함하지 말 것):\n"
         "- AI와 무관한 순수 웨트랩(wet-lab) 기초 실험·전통 제약 영업·일반 병원 홍보 기사\n"
@@ -1212,7 +1289,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--end-date", default="")
     parser.add_argument("--ignore-seen-cache", action="store_true")
     parser.add_argument("--backfill-mode", action="store_true")
+    parser.add_argument("--domain-filter", default="")
     args = parser.parse_args(argv)
+    domain_filters = tuple(x.strip() for x in args.domain_filter.split(",") if x.strip())
     target_month = args.month.strip()
     now_utc = datetime.now(timezone.utc)
     now_iso = now_utc.isoformat()
@@ -1237,6 +1316,7 @@ def main(argv: list[str] | None = None) -> int:
         start_date=start_date,
         end_date=end_date,
         ignore_seen_cache=ignore_seen_cache,
+        domain_filters=domain_filters,
     )
     candidate_source_by_url = {
         str(cand.get("url", "")).strip(): str(cand.get("source_name", "")).strip()
@@ -1265,7 +1345,7 @@ def main(argv: list[str] | None = None) -> int:
             raw_json, _ = call_gemini_with_retry_and_fallback(
                 client,
                 "당신은 드라이랩 기반 헬스케어 AI 뉴스의 1차 선별만 수행하는 엄격한 분류기입니다. idx 정수 목록만 JSON으로 반환하십시오.",
-                build_triage_prompt(active_story_keys, chunk),
+                build_triage_prompt(active_story_keys, chunk, domain_filters=domain_filters),
                 triage_schema,
                 models=[triage_model],
                 max_output_tokens=1024,
@@ -1324,6 +1404,7 @@ def main(argv: list[str] | None = None) -> int:
                         target_month=target_month,
                         start_date=start_date,
                         end_date=end_date,
+                        domain_filters=domain_filters,
                     ),
                     schema,
                     max_output_tokens=8192,
@@ -1372,6 +1453,9 @@ def main(argv: list[str] | None = None) -> int:
         if item.item_id in reported_map or item.item_id in existing_ids or item.source_url in existing_urls:
             continue
         if not is_clean_item(item):
+            continue
+        if domain_filters and item.domain not in domain_filters:
+            print(f"[SKIP domain_filter mismatch] {item.item_id} ({item.domain})")
             continue
         is_followup = False
         if item.story_key in active_story_keys:

@@ -1,6 +1,21 @@
 {
   "items": [
     {
+      "id": "20261231-001",
+      "title": "UChicago Medicine, Abridge AI 의료 기록 도구 사용 관련 피소",
+      "original_title": "UChicago Medicine sued over use of Abridge AI scribe",
+      "date": "2026-12-31",
+      "domain": "의료규제",
+      "region": "해외",
+      "source_type": "뉴스",
+      "topic": "데이터규제",
+      "summary": "미국 UChicago Medicine이 AI 의료 기록 보조 도구인 Abridge AI scribe의 사용과 관련해 소송을 당한 것으로 보도되었습니다. 이번 사안은 병원 현장에 도입된 AI 임상 문서화 도구의 운영 및 데이터 규제 준수 여부와 맞물려 주목을 받고 있습니다. 현재 구체적인 소송 세부 내용과 향후 법적 판단은 추가 확인이 필요한 단계입니다.",
+      "takeaway": "의료 현장의 AI 문서화 도구 도입이 확산됨에 따라 데이터 규제 준수 및 법적 리스크 관리 체계 점검이 중요해지고 있습니다.",
+      "source_name": "MobiHealthNews",
+      "source_url": "https://www.mobihealthnews.com/news/uchicago-medicine-sued-over-use-abridge-ai-scribe",
+      "is_followup": false
+    },
+    {
       "id": "20261230-IMVARIA-01",
       "title": "IMVARIA, 폐결절 검출 도구 FDA 승인 획득",
       "original_title": "IMVARIA gains FDA clearance for lung nodule detection tool",
@@ -12,7 +27,7 @@
       "summary": "IMVARIA가 폐결절 검출 도구의 미국 식품의약국(FDA) 승인을 획득했습니다. 해당 소식은 2026년 12월 30일 디지털 헬스 전문 매체 MobiHealthNews를 통해 보도되었습니다. 제공된 보도 내용상 구체적인 임상 지표나 세부 허가 유형은 명시되지 않았으나, 폐결절 검출 도구가 FDA 인허가를 통과하며 의료영상 분야의 임상 활용 기반을 마련했습니다.",
       "takeaway": "폐결절 검출 도구의 FDA 승인 획득으로 의료영상 판독 보조 시장의 규제 통과 사례가 추가되었습니다.",
       "source_name": "MobiHealthNews",
-      "source_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQZkhYdDZ6RWRLYkVhQ0VsVk1oR3VKYmI3c21aSU0zQjd5V3JzRVJnRnlSSlZwRDgzNU1lNW9sWE0wT2NDNmk1Nkw4Z0J2dUtVYTV3cUoxdC1TcjBiSEthMWhNQjFLOXBFQVluclpEZzR0dkxPWFB3VElJWUo1R2I2ZXZIa2EzTXhXNi1QSnp0cHJCdFpN?oc=5",
+      "source_url": "https://www.mobihealthnews.com/news/imvaria-gains-fda-clearance-lung-nodule-detection-tool",
       "is_followup": false
     },
     {
@@ -27,7 +42,22 @@
       "summary": "글로벌 정보·소프트웨어 기업 월터스클루워(Wolters Kluwer)가 임상 인공지능(AI) 역량을 확대하기 위해 애자일MD(AgileMD)를 인수한 것으로 2026년 12월 29일 모비헬스뉴스(MobiHealthNews)가 보도했습니다. 이번 인수는 의료 현장의 임상 의사결정 지원과 워크플로우 효율화를 겨냥한 임상 AI 포트폴리오 강화 조치로 풀이됩니다. 구체적인 인수 금액과 통합 일정 등 세부 조건은 제공된 보도 요약 범위에 포함되지 않았습니다.",
       "takeaway": "글로벌 헬스케어 정보 기업의 임상 AI 솔루션 확보 움직임이 이어지면서 병원 임상운영 시장의 경쟁이 확대되고 있습니다.",
       "source_name": "MobiHealthNews",
-      "source_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOb0U0aWxBc1oxc0FZaXNNQzVQNzdXVjFmTUk1eDg0TjB6RFhqenZfMnJWY1pvbjVSbXlGendXYjFLVml6NHVYb09DNDFaTHJGdHRDNE5Hd1RHUktnNHA5RHZzQmJ4SVY3V0xZWklRdk9oVGxreVFRX0M4ZU1NUTJ5NnFpeDd4NnpSemVIbjZaYw?oc=5",
+      "source_url": "https://www.mobihealthnews.com/news/wolters-kluwer-acquires-agilemd-expand-clinical-ai",
+      "is_followup": false
+    },
+    {
+      "id": "2026-12-29-BEYONDMEDICINE-CLICKLESS-CES",
+      "title": "비욘드메디슨, 턱관절 장애 치료용 AI 디지털치료기기 '클릭리스' 공개",
+      "original_title": "",
+      "date": "2026-12-29",
+      "domain": "디지털치료제",
+      "region": "국내",
+      "source_type": "뉴스",
+      "topic": "제품출시",
+      "summary": "비욘드메디슨이 CES 2027에서 턱관절 장애 치료를 위한 AI 기반 디지털치료기기 '클릭리스'를 공개했습니다. 해당 제품은 AI를 활용해 환자의 턱관절 상태를 분석하고 맞춤형 치료 경로를 제공하는 것이 특징입니다. 턱관절 장애는 현대인의 스트레스와 잘못된 습관으로 인해 발생하며, 이를 가정에서 효율적으로 관리할 수 있도록 설계되었습니다.",
+      "takeaway": "AI 기반의 턱관절 관리 솔루션이 디지털치료제 영역으로 확장되어 환자 접근성을 높일 것으로 보입니다.",
+      "source_name": "전자신문",
+      "source_url": "https://www.etnews.com/20261229000183",
       "is_followup": false
     },
     {
@@ -42,7 +72,7 @@
       "summary": "국내 의료 AI 기업 루닛이 2,800만 명을 대상으로 진행되는 이집트 국가 유방암 검진사업을 수주했습니다. 이는 대규모 국가 단위 암 검진 프로그램에 의료 AI 솔루션이 공급되는 사례입니다. 이번 수주를 통해 루닛은 중동 및 아프리카 지역의 공공 의료 인프라 시장으로 사업 영역을 확장하게 되었습니다.",
       "takeaway": "대규모 국가 단위 암 검진사업 수주는 국내 의료 AI 기업의 해외 공공 시장 레퍼런스 확보와 상용화 확대 측면에서 의미가 있습니다.",
       "source_name": "전자신문",
-      "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBVVmMxT1duN3B1YzNRNGtpRFZoRkRUWDlUMVRfQ3ZlS004U184bEttdnhOZDhrUWVac3hXWjZsb0M0YlJ2NzZvZ1FtcTZDZw?oc=5",
+      "source_url": "https://www.etnews.com/20261228000210",
       "is_followup": false
     },
     {
@@ -72,7 +102,7 @@
       "summary": "내년 AI 기반 신약 탐색 및 질병 진단 기술 개발 분야에 총 8천736억 원 규모의 투자가 집행될 예정입니다. 이번 대규모 예산 투입은 드라이랩 기반 신약 개발과 AI 진단 기술의 연구개발을 가속화하기 위한 조치로 보고되었습니다. 다만 해당 후보 자료에는 세부 사업별 배분 내역이나 지원 대상 기관 등의 구체적 수치는 포함되지 않았습니다.",
       "takeaway": "대규모 정책 투자가 확정됨에 따라 국내 AI 신약 탐색 및 진단 기술의 연구개발 생태계 확장 여부가 주목됩니다.",
       "source_name": "연합뉴스",
-      "source_url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1iSkFVMHJCOEpYc1gzeVBTUjhmcllkRWl2ZTN6N1h0alBzZzRQS2RXaGw5TTJiOE9CZHRuZHJwNWhTMDJnNGk1X2tLcnU4b2M2ZS1FNElvQVliZ1XSAWBBVV95cUxOMkZsYk1xZmhCdmhTRnBuRzdEVWhDUE5JRXJoeDhUY01tbmp1ZlBLQ0xtNi1GdXVCRzNMbHBuVDMxNGlmaHcwYVN3eWhOSUktdXRZdHJreHBKc1hfbFdTa2U?oc=5",
+      "source_url": "https://www.yna.co.kr/view/AKR20261223080200017",
       "is_followup": false
     },
     {
@@ -87,7 +117,7 @@
       "summary": "식품의약품안전처가 디지털융합의약품에 대한 인허가 체계를 본격적으로 가동한다고 밝혔습니다. 이를 위해 식약처는 관련 통합심사 절차를 마련하고 기존 인허가 규정을 정비하고 있습니다. 의약품과 디지털 기술이 결합된 융복합 제품의 심사 기준이 구체화됨에 따라 제도적 예측 가능성이 높아질 것으로 예상됩니다.",
       "takeaway": "통합심사 체계 가동으로 국내 디지털융합의약품의 상용화 및 인허가 절차의 효율성이 개선될 가능성이 있습니다.",
       "source_name": "전자신문",
-      "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE8yVmRzSVl6ZkU2ejFhUXhENTRhUGFBSHBLa0w3WW9fZHdYWXRzR1A4WFA3bnpvWDE5TGlUM3JxN2tjeEhQajdFXzFqZ3FUdw?oc=5",
+      "source_url": "https://www.etnews.com/20261223000214",
       "is_followup": false
     },
     {
@@ -102,7 +132,7 @@
       "summary": "Insilico Medicine은 고리형 펩타이드(Cyclic Peptide)의 엔지니어링과 설계 및 생산을 지원하는 자동화 AI 기반 인프라를 공개했습니다. 이번 발표는 저분자 화합물을 넘어 펩타이드 영역까지 드라이랩 기반 자동화 설계 및 생산 체계를 확장한 사례입니다. 구체적인 임상 지표나 외부 상용화 성과는 공개되지 않았으며, 향후 신약탐색 파이프라인 적용을 통한 검증이 이어질 예정입니다.",
       "takeaway": "AI 신약탐색 기업이 저분자에서 고리형 펩타이드로 자동화 설계 인프라를 확장하며 모달리티 다변화를 추진하고 있습니다.",
       "source_name": "Insilico Medicine",
-      "source_url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPOFhJMy1IaTVTRG9BdTU4T294VjBFY3JpWGstdWp3aGdFZzZHRHZkMjNTWnc2VHFQT1JvUzdoS1dYTURMbGlaOUNHM00tc3VES0J0Sm5FTHcxZzU0NVQtSk5HbVJQZnlXNVNINzV5ZjJSOEhCSTdWUVJJR19JejJfQ09zSQ?oc=5",
+      "source_url": "https://insilico.com/news/pr508313574156a5fa73a8-yixing-ai-cyclic-peptide-lab",
       "is_followup": false
     },
     {
@@ -117,7 +147,7 @@
       "summary": "KT와 연세의료원이 개방형 의료 AI 플랫폼 구축에 착수했습니다. 양 기관은 이번 협력을 통해 병원 현장에서 활용할 수 있는 의료 AI 기술의 개발과 실증 기반을 마련하는 데 주력할 예정입니다. 구체적인 플랫폼 아키텍처, 참여 규모 및 상용화 일정 등 세부 사항은 현재 보도된 요약 정보에 포함되지 않았습니다.",
       "takeaway": "통신사와 대형 병원의 개방형 플랫폼 협력은 국내 의료 AI 솔루션의 임상 현장 도입과 생태계 확장에 기여할 수 있습니다.",
       "source_name": "전자신문",
-      "source_url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9sNnR3b2p0RHozMjJtQ1A1blBrTGc4WVRENUp2bE1oVVdJZTZHQzdYVW5KSGV4ZnNvVkZweGdhMUpHT3JySm80VG9kVUhhUQ?oc=5",
+      "source_url": "https://www.etnews.com/20261221000044",
       "is_followup": false
     },
     {
@@ -132,7 +162,22 @@
       "summary": "NVIDIA의 투자를 받은 AI 신약 개발 기업 Terray Therapeutics가 시리즈 C 펀딩을 통해 1억 5,700만 달러를 확보하였습니다. 이번 투자금은 AI 기반의 소분자 화합물 탐색 플랫폼의 성능을 고도화하고 신약 파이프라인을 확장하는 데 사용될 예정입니다. Terray는 데이터 기반의 학습 모델을 통해 신약 후보물질 발굴로 이어지는 기간을 단축하고 효율성을 높이는 것을 목표로 하고 있습니다.",
       "takeaway": "AI 신약 개발 플랫폼의 확장성과 데이터 기반 최적화 능력이 시장에서 높은 가치를 인정받고 있습니다.",
       "source_name": "Fierce Biotech",
-      "source_url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNNWtvSWpzSl9XUEZTU0xKSHptWEJOaUxWcU9ORFo0RE1NWndMVG9BekEwc21HN2k2bGpLWllJQmZvSHZ1enF6REhBMXRJNjZjQmlvdGN0VlNqYWJJOU1JRFpQUDFCMUhtdHQ4NFVwUjZneWM3QUZNeXh4bnVra0phSzdKVGpjZTduWHRpOEVuSEJEMW9BZ3NWOE51YmVrYldlZHc?oc=5",
+      "source_url": "https://www.fiercebiotech.com/biotech/nvidia-backed-terray-pulls-157m-fuel-ai-drug-discovery-efforts",
+      "is_followup": false
+    },
+    {
+      "id": "2026-12-16-HI-ENZYRAX-POSTMARKET-CLINICAL",
+      "title": "하이, 범불안장애 디지털치료제 '엥자이랙스' 시판 후 임상 결과 발표",
+      "original_title": "",
+      "date": "2026-12-16",
+      "domain": "디지털치료제",
+      "region": "국내",
+      "source_type": "뉴스",
+      "topic": "임상결과",
+      "summary": "디지털치료제 기업 하이가 개발한 범불안장애 치료제 '엥자이랙스'의 시판 후 임상 결과가 발표되었습니다. 이번 연구 결과에 따르면, 엥자이랙스를 사용한 환자군에서 초기 치료 단계에서부터 빠른 증상 개선 효과가 확인되었습니다. 범불안장애는 지속적인 불안감과 함께 신체적 증상이 동반되는 질환으로, 본 제품은 인지행동치료 기반의 AI 알고리즘을 통해 환자 상태를 맞춤형으로 관리합니다.",
+      "takeaway": "시판 후 임상 결과를 통해 범불안장애 DTx의 실제 임상적 유효성을 확보하여 시장 안착이 가속화될 것으로 예상됩니다.",
+      "source_name": "MEDI:GATE NEWS",
+      "source_url": "https://www.medigatenews.com/news/1464813637",
       "is_followup": false
     },
     {
@@ -147,12 +192,12 @@
       "summary": "미국 식품의약국(FDA)이 그레일(Grail)의 혈액 기반 암 검출 검사에 대해 광범위한 승인을 부여했습니다. 이번 인허가는 액체생검 기반의 다중암 조기 진단 기술이 규제 당국의 문턱을 넘어 임상 현장에서 활용될 수 있는 공식적인 기반을 마련한 사례입니다. 구체적인 적응증 범위, 민감도 및 특이도 수치, 임상시험 규모 등 세부 사항은 현재 제공된 요약 정보에는 포함되지 않았습니다.",
       "takeaway": "FDA의 광범위한 승인은 액체생검 및 AI 기반 질환 조기 예측 기술의 상용화와 제도권 편입을 가속화하는 중요한 규제 이정표입니다.",
       "source_name": "STAT",
-      "source_url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPMG9TTXpTNDhyb0g5R1hBV1RqUzlzTUdTN05uTmlGS05MOF9Wc2tUSzY4cExKRW9HRUVXbjVBS2MtMHpmMTRKTFhQbXF4dFhSVE1lMG5fRkN3a3d1akt2dTIyUFI2cS1GZHdtQmtRTmlDeFB6Mm5GaUx0OF8ySUh0MzRQbWlmWm1wRWVORFNHMV85OVNjb0xtQm5PWVpIS2kw?oc=5",
+      "source_url": "https://www.statnews.com/2026/12/15/fda-grants-broad-approval-to-grail-cancer-detection-blood-test/",
       "is_followup": false
     },
     {
       "id": "INSILICO-ISM6200-OCULAR-DISEASE",
-      "title": "Insilico Medicine, 글루코코르티코이드 유발 안구 질환 대상 AI 후보물질 ISM6200 도출출",
+      "title": "Insilico Medicine, 글루코코르티코이드 유발 안구 질환 대상 AI 후보물질 ISM6200 도출",
       "original_title": "Insilico Medicine Nominates Eye Drop Formulation of ISM6200 as Potential First-in-Class Preclinical Candidate for Glucocorticoid-Induced Ocular Diseases",
       "date": "2026-12-15",
       "domain": "신약탐색",
@@ -162,7 +207,7 @@
       "summary": "Insilico Medicine이 AI 기반 신약 개발 플랫폼을 활용하여 글루코코르티코이드로 인해 발생하는 안구 질환을 치료하기 위한 전임상 후보물질 ISM6200의 점안액 제형으로 도출하였습니다. 해당 물질은 First-in-Class 신약으로 개발될 가능성이 있으며, 현재 전임상 단계에서 유효성 및 안전성을 검증하고 있습니다. Insilico Medicine은 AI를 통한 표적 단백질 및 분자 구조 최적화를 통해 개발 기간을 단축하고 있습니다.",
       "takeaway": "AI를 이용한 특수 제형의 후보물질 도출 능력이 희귀 및 부작용 기반 안구 질환으로 확장되고 있습니다.",
       "source_name": "Insilico Medicine",
-      "source_url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNYy1yWW5MZWlYZ3lyNXV3TF8tQkZVWnBQZFFKLVlmVC0wZFZvTFRwOHh3MDJWQ3ZKSDlDaHRDc2NhanpsMVI0djFrcUpQnhYSkZmX05NY0toOWx5TTZ6a3F1cDlYTHc3dHhhdXl4M3lUY0pneWFUdEZfVXllSDVNMkkzRmpmQkVKNk5NUFVuQ2QxVEdINDJRRWtZYmNZUkRwTXBhSEh5Z1pFS3lxX2FReHExaHF5NHN2MFJGbFJEYTFQTkhjMmRHbmdWMTA3WGFVWEFEbE1nUWFWMERFS3Z4V3VB?oc=5",
+      "source_url": "https://insilico.com/news/pr59eb39d57e742a6581a3-insilico-medicine-nominates-eye-drop-formulation-of-ism6200-as-potential-first-in-class-preclinical",
       "is_followup": false
     },
     {
@@ -177,7 +222,7 @@
       "summary": "Epic Systems이 소아 환자의 건강 상태를 예측하고 모니터링하기 위한 AI 모델인 'Curiosity AI'를 공개하였습니다. 이 모델은 병원 EMR 데이터와 연동되어 아이들의 건강 지표 변화를 분석하고, 잠재적인 위험 요인을 조기에 예측하여 의료진의 빠른 대응을 가능하게 합니다. 해당 시스템은 소아 전문 의료기관의 임상 워크플로우에 최적화되어 도입될 예정입니다.",
       "takeaway": "EMR 기반 AI 예측 모델이 성인 중심에서 소아 전문 진료 영역으로 세분화되어 적용되고 있습니다.",
       "source_name": "Epic Systems",
-      "source_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPUElfdmE0SUh0RmdBVndfU2xwaWd1aTJVWGgwOTV1Mm1ScnVnUnNTb3NFY1pCUDJJbXZoT0I4YThsdXZkbEczSFhRcE4zWk1jNGlaUGZweHNnM1U0UDdMbHdzVFVGUEMwRDlEdU5aQ1UyeDNrQXYyZGJKajR4Z3N1Tw?oc=5",
+      "source_url": "https://www.epic.com/epic/post/curiosity-ai-will-forecast-childrens-health/",
       "is_followup": false
     },
     {
@@ -192,7 +237,7 @@
       "summary": "Google DeepMind는 세포 내부의 연결망을 지도화하기 위한 'AlphaFold Kinome'을 공식 발표했습니다. 이는 인실리코(In-silico) 단백질 구조 예측 기술을 활용해 세포 내 키나아제(Kinome) 신호전달 체계를 분석하는 기반 연구입니다. 해당 결과는 기초 생명과학 및 표적 발굴 단계의 연구 도구로, 실제 신약 후보물질 도출과 임상 적용까지는 추가 검증이 필요합니다.",
       "takeaway": "AlphaFold 기반의 키나아제 구조 예측 확장으로 드라이랩 표적 발굴 연구의 기초 인프라가 한층 고도화되었습니다.",
       "source_name": "Google DeepMind",
-      "source_url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPYVlKYklHVU9HX1Jkb1dKRFFLMjJrNlZtcjI5X01HYWFjOW5UMTFDQjdwMDRBNWhTaEJjOXVNbG1jaUZ2bUhzX0kxeWNzOTJidktTVWIyMFMxZU9tSEtQUnhxOEhibmZNLUVYUy1md2l3Z2JzZE1wTnVZVG0tOTQxVjdVaUNWamZxZzZORTdGRQ?oc=5",
+      "source_url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
       "is_followup": false
     },
     {
@@ -207,7 +252,7 @@
       "summary": "AI 신약탐색 스타트업 Valkai가 Sequoia, Index, a16z로부터 투자를 유치하며 기업가치 15억 달러를 달성했다고 TechCrunch가 2026년 12월 9일 보도했습니다. 이번 투자 라운드는 주요 벤처캐피털들이 참여해 인실리코 기반 신약탐색 기업에 대한 높은 시장 관심을 확인시켜 주었습니다. 다만 기사 스니펫에는 구체적인 라운드 규모나 파이프라인별 임상 단계와 같은 세부 지표는 포함되지 않았습니다.",
       "takeaway": "글로벌 주요 벤처캐피털의 대규모 자금이 AI 신약탐색 분야로 유입되면서 초기 플랫폼 기업의 기업가치 재평가가 가속화되고 있습니다.",
       "source_name": "TechCrunch",
-      "source_url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOc3hROTVKbkhSVUlweVhWMVBWMXRoT01tb2NaN1FkRm9KT2dXU3hXMTk4RVpITFpJQ0FnT3N5UEVQSS02TkUtcGJSSkkwOUdjaE5LOVZjTmZOVS1RNFozeDhBcDhuck9VQUhQVllKRWRQOEE2enZsR2dXX01ETmc1R1dzY3IzMDlaVWtBX1Uwb09nQWJ1VjdJQzI3aE1HV0gxNjh3V2hlSUxBdm1BbmJOanFFVXo4ZlY0dWdoMUJOMTVHQQ?oc=5",
+      "source_url": "https://techcrunch.com/2026/12/09/ai-drug-discovery-startup-valkai-hits-1-5b-valuation-after-checks-from-sequoia-index-a16z/",
       "is_followup": false
     },
     {
@@ -222,7 +267,7 @@
       "summary": "Insilico Medicine과 Hansa Biopharma가 신규 AI 기반 효소를 공동 설계하기 위한 협력을 체결했다고 Insilico Medicine이 2026년 12월 9일 공식 발표했습니다. 양사는 AI 기술을 활용해 치료 목적의 새로운 효소 후보를 탐색하고 설계하는 데 협력할 예정입니다. 이번 발표에는 계약 규모나 구체적인 마일스톤, 대상 적응증 및 향후 임상 일정에 대한 세부 수치는 공개되지 않았습니다.",
       "takeaway": "생성형 AI 기반 신약탐색 플랫폼의 적용 범위가 저분자 화합물을 넘어 신규 효소 등 바이오 의약품 설계 영역으로 확장되고 있습니다.",
       "source_name": "Insilico Medicine",
-      "source_url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOdDV5a1Z3ekd2TldPQ3FOQVJ1TjNBa3hzUVdzeF9QanF3X2taLTRxQ3FfQlhvNGZ5dTE0eHNITkY0QVh3NWNVN0ltcHNtTFdnWlM2anRpbWVaT0NGQzFVYmpUOGNkQ0pyakxVZ1dabUZuRTg0RFVjZ3U3WThHUklSek9CbVBTWVBOSkhHV3pxTVdZM2hFY3VhOG9HVWotLXZHRVVMSE94cUFHOFM5bS1CVlo4ZWN3LVFYLUhLZkZMLW5uN1ZwZTYtdVY0Sy0?oc=5",
+      "source_url": "https://insilico.com/news/prcf2b0fe0ea66c5d5728e-insilico-medicine-and-hansa-biopharma-collaborate-to-design-novel-ai-driven-enzymes",
       "is_followup": false
     },
     {
@@ -237,7 +282,7 @@
       "summary": "Insilico Medicine과 THPharm이 AI 플랫폼 PandaOmics를 활용한 적응증 확장 협력에서 긍정적인 예비 결과를 확보했다고 Insilico Medicine이 2026년 12월 8일 공식 발표했습니다. 이번 결과는 AI 기반 분석을 통해 기존 물질의 새로운 치료 가능성을 탐색한 초기 단계의 성과로 보고되었습니다. 다만 발표 내용에는 대상 질환명, 표본 크기, 구체적인 효능 지표 등 세부 데이터와 후속 전향적 임상 검증 계획은 명시되지 않았습니다.",
       "takeaway": "AI 플랫폼을 활용한 적응증 확장 전략은 초기 예비 결과 단계에서 의미 있는 가능성을 보였으나, 향후 정량적 임상 검증이 남아 있습니다.",
       "source_name": "Insilico Medicine",
-      "source_url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOTVFaYmowaC1XZkZfcTlGMHh4Yndqby10elcySC1hWDQtTWYtMlB0VmJCZ0VINUxKNTBEQTRvTVFYeEY3RjJPVUNFN0lMTXlOUEFDcWlQelZtWi1fYmw0eHNmT0dUVlZ5X1NrYzdJY01vbUZhVklhYWhWNkJtVU5zdjlHNFBZYXQwVzVDTWdFMFdpNHFtWV8wbnVjMkhvSC1oQVc4Qlp2ZVhzZGRFRl9CMG80SzhSUXdyUUltc29xTnRINGRqNHNvbC1iQkV5d0lxS1hrZjNFSzlVT3dfZzdwOGUxaw?oc=5",
+      "source_url": "https://insilico.com/news/pre4d511a4ae0d2c81ce79-insilico-medicine-and-thpharm-announce-positive-preliminary-results-in-ai-driven-indication-expansio",
       "is_followup": false
     },
     {
@@ -252,7 +297,7 @@
       "summary": "Insilico Medicine이 노화 억제 표적을 겨냥한 경구용 편향적 APJ 작용제인 ISM3167을 전임상 후보물질로 선정하였습니다. 해당 물질은 AI 플랫폼을 활용하여 노화 관련 생체 지표를 분석하고 최적의 화학 구조를 설계함으로써 발굴되었습니다. 현재 전임상 단계에서 효능 및 안전성 검증을 진행 중이며, 향후 임상 진입을 목표로 개발을 추진하고 있습니다.",
       "takeaway": "AI 기반의 타겟 발굴 및 분자 설계 기술을 통해 노화 억제라는 난치성 영역으로 신약 파이프라인을 확장하였습니다.",
       "source_name": "Insilico Medicine",
-      "source_url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQZTljRnhEeHlfVUxpRTZsYzIwQWJIbXpCa3BaQWc3XzJzV1VteGFQNllTS3BhdFpLbFlobjI0WEtDcDJYem81SHkwYWhBZm1sOUdBWEZscXNDS1VuMGRqdXNpNjctakpncXhoWFhPZDdQQS1WOHRfbVZGR1VqR0NNUGRXTWU3UmlmVTd1QU41Zjk2MVZseHQ1Tm1nSEZwbWxFZDFuYjREMzktLUt4RGRmZHNzTmNuMWVjV1ZacWUxTHd5d1N0ejNqNERsWXdocGJ6Uk8yNnltdFdKQTBHajhqbWxTOA?oc=5",
+      "source_url": "https://insilico.com/news/pr6d52c6e98d89388963ce-ai-against-aging-target-insilico-medicine-nominates-oral-biased-apj-agonist-ism3167-as-preclinical-c",
       "is_followup": false
     },
     {
@@ -267,7 +312,7 @@
       "summary": "Insilico Medicine이 AI로 발굴한 신약 후보물질 ISM9528의 첫 환자 투여(First-in-Human)를 완료하였습니다. 이번 투여는 아부다비의 지역 R&D 루프를 통해 진행되었으며, AI 기반의 표적 발굴 및 최적화 과정을 통해 개발된 물질의 안전성과 내약성을 확인하는 단계입니다. 해당 물질의 임상적 효능을 검증하기 위해 후속 임상 시험이 순차적으로 진행될 예정입니다.",
       "takeaway": "AI 설계 물질의 임상 진입 및 실제 투여 완료를 통해 인실리코 신약 개발 플랫폼의 실효성을 입증하고 지역 거점 R&D 체계를 강화하였습니다.",
       "source_name": "Insilico Medicine",
-      "source_url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPdlU3WFFTVDd5bUltX2ZBRTZ0ZjZRLWJSMktsRUFBODZWazVqQkZISnJRRWpxaUgyOE91TTlfN2VjZFRxRFVWU1U0TGlBQWFGWjFuM1Rzek9NUG5jbHZTcTlJeWN4bno2cU0yZVIwSlNsaExxRWtENWEzbkJKeGh6TkZYd0QzWTVmVF9VaE50N1hDVU5CXzhaRXMzdlZrVW1Ic2NaSHdNMlFQejYxenpMUXVtU01rbEgxa0MxSDF6WjZHZ1lzMDM5NlJUNi1Fc05oc19RMUE4RGtEMTdTc0Z1ajRsZw?oc=5",
+      "source_url": "https://insilico.com/news/pr8ebb50ea27f548730c53-establishing-local-r-d-loop-in-abu-dhabi-insilico-medicine-completes-first-in-human-dosing-for-ism95",
       "is_followup": false
     }
   ]
